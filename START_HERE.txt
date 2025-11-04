@@ -1,0 +1,53 @@
+═══════════════════════════════════════════════════════
+   PREDICTAGEN - HOW TO RUN THE WEBSITE
+═══════════════════════════════════════════════════════
+
+EASIEST WAY TO RUN (Windows):
+
+1. Open Terminal/PowerShell
+
+2. Run Backend:
+   cd backend
+   python -m venv venv
+   venv\Scripts\activate
+   pip install -r requirements.txt
+   python main_simple.py
+   
+   ✓ Backend running at: http://localhost:8000
+
+3. Open NEW Terminal/PowerShell:
+   
+   cd frontend
+   npm install
+   npm run dev
+   
+   ✓ Frontend running at: http://localhost:5173
+
+4. Open Browser: http://localhost:5173
+
+═══════════════════════════════════════════════════════
+
+QUICK START COMMANDS:
+
+Backend (Terminal 1):
+   cd backend
+   python main_simple.py
+
+Frontend (Terminal 2):
+   cd frontend
+   npm run dev
+
+Then visit: http://localhost:5173
+
+═══════════════════════════════════════════════════════
+
+WHAT YOU NEED:
+  ✓ Python 3.9+ installed
+  ✓ Node.js 16+ installed
+
+NO DATABASE NEEDED (using simple mode)
+
+═══════════════════════════════════════════════════════
+
+For more details, see: RUN.md
+

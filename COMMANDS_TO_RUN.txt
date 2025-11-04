@@ -1,0 +1,89 @@
+═══════════════════════════════════════════════════════════
+  PREDICTAGEN - MANUAL COMMANDS TO RUN
+═══════════════════════════════════════════════════════════
+
+METHOD 1: AUTOMATED (RECOMMENDED)
+═══════════════════════════════════════════════════════════
+
+Double-click: install_and_run.bat
+
+That's it! It will do everything automatically.
+
+═══════════════════════════════════════════════════════════
+
+METHOD 2: MANUAL - STEP BY STEP
+═══════════════════════════════════════════════════════════
+
+Open TWO terminal/PowerShell windows:
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TERMINAL 1 - Backend
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd backend
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+python main_simple.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+TERMINAL 2 - Frontend  
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd frontend
+npm install
+npm run dev
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+THEN: Open browser → http://localhost:5173
+
+═══════════════════════════════════════════════════════════
+
+METHOD 3: POWERSHELL SCRIPT
+═══════════════════════════════════════════════════════════
+
+Right-click setup.ps1 → "Run with PowerShell"
+
+═══════════════════════════════════════════════════════════
+
+WHAT EACH COMMAND DOES:
+═══════════════════════════════════════════════════════════
+
+Backend Commands:
+  python -m venv venv              Creates Python environment
+  venv\Scripts\activate            Activates the environment
+  pip install -r requirements.txt  Installs Python packages
+  python main_simple.py            Starts backend server
+
+Frontend Commands:
+  npm install                      Installs Node.js packages
+  npm run dev                      Starts frontend dev server
+
+═══════════════════════════════════════════════════════════
+
+TROUBLESHOOTING:
+═══════════════════════════════════════════════════════════
+
+If "python" not found:
+  → Use: py -m venv venv
+  → Or: python3 -m venv venv
+
+If "npm" not found:
+  → Install Node.js from nodejs.org
+
+If ports are busy:
+  → Close other apps using ports 8000 or 5173
+  → Or restart your computer
+
+═══════════════════════════════════════════════════════════
+
+AFTER RUNNING:
+═══════════════════════════════════════════════════════════
+
+✓ Backend: http://localhost:8000
+✓ Frontend: http://localhost:5173
+✓ API Docs: http://localhost:8000/docs
+
+═══════════════════════════════════════════════════════════
+

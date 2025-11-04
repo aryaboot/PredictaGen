@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PredictaGen - Genetic Risk Assessment</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #f8fafc, #ffffff);
+            min-height: 100vh;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: linear-gradient(to bottom, #0f172a, #1e293b);
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .glass-card {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(51, 65, 85, 0.8);
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .question-card {
+            background: #1e293b;
+            border-color: #334155;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .option-btn {
+            background: #334155;
+            border-color: #475569;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .option-btn:hover {
+            background: #475569;
+        }
+
+        body.dark-mode .nav-minimal {
+            background: rgba(30, 41, 59, 0.9);
+            border-color: rgba(51, 65, 85, 0.8);
+        }
+
+        body.dark-mode .hero-section {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        body.dark-mode .progress-bar {
+            background: #334155;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+        }
+
+        .btn-modern {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 14px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-modern:active {
+            transform: translateY(0);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: #667eea;
+            padding: 14px 32px;
+            border-radius: 12px;
+            border: 2px solid #667eea;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e2e8f0;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .dark-mode .question-card {
+            background: #1e293b;
+            border-color: #334155;
+        }
+
+        .option-btn {
+            width: 100%;
+            padding: 18px 24px;
+            margin: 12px 0;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+            font-weight: 500;
+            color: #334155;
+        }
+
+        .option-btn:hover {
+            background: #f1f5f9;
+            border-color: #667eea;
+            transform: translateX(4px);
+        }
+
+        .option-btn.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: #e2e8f0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .parent-select-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .parent-select-card:hover {
+            transform: scale(1.02);
+        }
+
+        .parent-select-card.selected {
+            border-color: #667eea;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.2);
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .risk-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .risk-moderate {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .risk-very-high {
+            background: #fecaca;
+            color: #7f1d1d;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.4s ease-in;
+        }
+
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .scale-in {
+            animation: scaleIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        /* Dark Mode Toggle */
+        .dark-toggle {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .dark-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        /* Save Indicator */
+        .save-indicator {
+            position: fixed;
+            top: 80px;
+            right: 30px;
+            background: #10b981;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            display: none;
+            z-index: 1000;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .save-indicator.show {
+            display: block;
+        }
+
+        /* Question Text Styling - Bold, Black, with Gradient Effect - HIGHLY VISIBLE */
+        .question-text {
+            color: #000000 !important;
+            font-weight: 900 !important;
+            font-size: 1.875rem !important;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            position: relative;
+            display: inline-block;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+            filter: contrast(1.1);
+        }
+
+        .question-text::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 50%, #667eea 100%);
+            border-radius: 2px;
+            opacity: 0.8;
+        }
+
+        .dark-mode .question-text {
+            color: #ffffff !important;
+            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.3);
+            filter: contrast(1.2) brightness(1.1);
+        }
+
+        .dark-mode .question-text::after {
+            background: linear-gradient(90deg, #a78bfa 0%, #c084fc 50%, #a78bfa 100%);
+            opacity: 0.9;
+        }
+
+        /* Ensure question container has good contrast */
+        #question-container {
+            color: #1f2937;
+        }
+
+        .dark-mode #question-container {
+            color: #f3f4f6;
+        }
+
+        .nav-minimal {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+        }
+
+        .hero-section {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation -->
+    <nav class="nav-minimal fixed w-full top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-3">
+                    <div
+                        class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+                        <span class="text-white font-bold text-lg">P</span>
+                    </div>
+                    <div>
+                        <h1
+                            class="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                            PredictaGen</h1>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <button onclick="showHome()"
+                        class="px-4 py-2 text-gray-700 hover:text-purple-600 font-semibold transition-all duration-200 rounded-lg hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800">
+                        🏠 Home
+                    </button>
+                    <button onclick="startAssessment()"
+                        class="px-4 py-2 text-gray-700 hover:text-purple-600 font-semibold transition-all duration-200 rounded-lg hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800">
+                        🧬 Assessment
+                    </button>
+                    <button onclick="showHistory()"
+                        class="px-4 py-2 text-gray-700 hover:text-purple-600 font-semibold transition-all duration-200 rounded-lg hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800">
+                        📋 History
+                    </button>
+                    <button id="resume-btn" onclick="resumeAssessment()"
+                        class="px-4 py-2 text-gray-700 hover:text-purple-600 font-semibold transition-all duration-200 rounded-lg hover:bg-purple-50 dark:text-gray-300 dark:hover:text-purple-400 dark:hover:bg-purple-900/20 border border-transparent hover:border-purple-200 dark:hover:border-purple-800 hidden">
+                        ▶️ Resume
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Save Indicator -->
+    <div id="save-indicator" class="save-indicator">
+        ✓ Progress Saved
+    </div>
+
+    <!-- Dark Mode Toggle -->
+    <button id="dark-mode-toggle" class="dark-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode">
+        🌙
+    </button>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        <!-- Home Page -->
+        <div id="home-page" class="min-h-screen">
+            <!-- Hero Section -->
+            <div class="hero-section py-20">
+                <div class="max-w-6xl mx-auto px-6">
+                    <h1
+                        class="text-6xl font-bold mb-6 bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                        PredictaGen — Clinical Genetic Risk Assessment
+                    </h1>
+                    <p class="text-2xl text-gray-600 mb-4 font-medium">
+                        Project-grade tool for hereditary risk triage and counseling support
+                    </p>
+                    <p class="text-lg text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+                        Answer a series of questions about symptoms and family history. We'll calculate genetic risks
+                        across multiple inheritance patterns and provide detailed, consultation-ready reports.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+                        <button onclick="startAssessment()" class="btn-modern text-lg px-8 py-4">
+                            Start Assessment →
+                        </button>
+                        <button onclick="scrollToDiseases()" class="btn-outline text-lg px-8 py-4">
+                            Explore Database
+                        </button>
+                    </div>
+
+                    <!-- Feature Cards -->
+                    <div class="grid sm:grid-cols-3 gap-6 mt-12 mb-16">
+                        <div class="glass-card p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                            <div class="text-5xl mb-4">🧪</div>
+                            <div class="text-xl font-bold mb-2">Question-Based Assessment</div>
+                            <div class="text-gray-600">Answer targeted questions about symptoms and family history</div>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                            <div class="text-5xl mb-4">🧬</div>
+                            <div class="text-xl font-bold mb-2">Multiple Inheritance Patterns</div>
+                            <div class="text-gray-600">Autosomal dominant, recessive, polygenic, and sex-linked analysis
+                            </div>
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl text-center hover:scale-105 transition-transform">
+                            <div class="text-5xl mb-4">📋</div>
+                            <div class="text-xl font-bold mb-2">Clinical Reports</div>
+                            <div class="text-gray-600">Precautions, family planning advice, and consultation checklists
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trust Badges -->
+            <div class="bg-white border-b border-gray-200">
+                <div
+                    class="max-w-6xl mx-auto px-6 py-6 grid grid-cols-2 sm:grid-cols-4 gap-6 text-center text-sm text-gray-600">
+                    <div class="flex items-center justify-center gap-2"><span>🔍</span><span>Evidence‑informed</span>
+                    </div>
+                    <div class="flex items-center justify-center gap-2"><span>🧑‍⚕️</span><span>Clinician‑friendly
+                            UI</span></div>
+                    <div class="flex items-center justify-center gap-2"><span>🧾</span><span>Consultation‑ready
+                            reports</span></div>
+                    <div class="flex items-center justify-center gap-2"><span>🔒</span><span>Local, no data
+                            upload</span></div>
+                </div>
+            </div>
+
+            <!-- How It Works Section -->
+            <div class="max-w-6xl mx-auto px-6 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">How PredictaGen Works</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">A simple 3‑step clinical workflow designed for
+                        accurate genetic risk assessment</p>
+                </div>
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="glass-card p-8 rounded-2xl text-center">
+                        <div class="text-5xl mb-4">1️⃣</div>
+                        <div class="text-xl font-bold mb-3">Select Parent</div>
+                        <div class="text-gray-600">Choose which parent to assess first (Father or Mother)</div>
+                    </div>
+                    <div class="glass-card p-8 rounded-2xl text-center">
+                        <div class="text-5xl mb-4">2️⃣</div>
+                        <div class="text-xl font-bold mb-3">Answer Questions</div>
+                        <div class="text-gray-600">Respond to disease-specific questions about symptoms and family
+                            history</div>
+                    </div>
+                    <div class="glass-card p-8 rounded-2xl text-center">
+                        <div class="text-5xl mb-4">3️⃣</div>
+                        <div class="text-xl font-bold mb-3">Review & Export</div>
+                        <div class="text-gray-600">View comprehensive results with all inheritance patterns and download
+                            reports</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Statistics Section -->
+            <div class="max-w-6xl mx-auto px-6 py-16 bg-gray-50">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Genetic Disease Prevalence</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Understanding the impact of hereditary disorders in clinical practice
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8 mb-16">
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-purple-600 mb-2">1 in 25</div>
+                        <div class="text-gray-700 font-medium">Children affected by genetic disorders</div>
+                        <div class="text-sm text-gray-500 mt-2">Worldwide prevalence</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-blue-600 mb-2">40+</div>
+                        <div class="text-gray-700 font-medium">Hereditary conditions</div>
+                        <div class="text-sm text-gray-500 mt-2">In our assessment database</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-indigo-600 mb-2">8</div>
+                        <div class="text-gray-700 font-medium">Disease categories</div>
+                        <div class="text-sm text-gray-500 mt-2">Metabolic, cardiovascular, neurological</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-5xl font-bold text-pink-600 mb-2">4</div>
+                        <div class="text-gray-700 font-medium">Inheritance patterns</div>
+                        <div class="text-sm text-gray-500 mt-2">Dominant, recessive, polygenic, sex-linked</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disease Categories Section -->
+            <div id="disease-database" class="max-w-6xl mx-auto px-6 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Comprehensive Disease Database</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Our platform covers major hereditary disorder categories with clinical-grade accuracy
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🧬</div>
+                        <h3 class="text-xl font-bold mb-2">Metabolic Disorders</h3>
+                        <p class="text-gray-600 text-sm">
+                            Diabetes, PKU, Gaucher Disease, Tay-Sachs, Galactosemia
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">❤️</div>
+                        <h3 class="text-xl font-bold mb-2">Cardiovascular</h3>
+                        <p class="text-gray-600 text-sm">
+                            Hypertension, Familial Hypercholesterolemia, Long QT Syndrome
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🧠</div>
+                        <h3 class="text-xl font-bold mb-2">Neurological</h3>
+                        <p class="text-gray-600 text-sm">
+                            Huntington's, Alzheimer's, Parkinson's, Epilepsy, ALS
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🎗️</div>
+                        <h3 class="text-xl font-bold mb-2">Cancer Syndromes</h3>
+                        <p class="text-gray-600 text-sm">
+                            Breast, Ovarian, Colon Cancer, Lynch Syndrome
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🩸</div>
+                        <h3 class="text-xl font-bold mb-2">Blood Disorders</h3>
+                        <p class="text-gray-600 text-sm">
+                            Sickle Cell, Thalassemia, Hemophilia A & B
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🫁</div>
+                        <h3 class="text-xl font-bold mb-2">Respiratory</h3>
+                        <p class="text-gray-600 text-sm">
+                            Cystic Fibrosis, Alpha-1 Antitrypsin Deficiency
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🦴</div>
+                        <h3 class="text-xl font-bold mb-2">Musculoskeletal</h3>
+                        <p class="text-gray-600 text-sm">
+                            Muscular Dystrophy, Osteogenesis Imperfecta
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl hover:scale-105 transition-transform">
+                        <div class="text-4xl mb-4">🔬</div>
+                        <h3 class="text-xl font-bold mb-2">Other Conditions</h3>
+                        <p class="text-gray-600 text-sm">
+                            Down Syndrome, Fragile X, Turner Syndrome
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Clinical Features Section -->
+            <div class="max-w-6xl mx-auto px-6 py-16 bg-gray-50">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Clinical-Grade Assessment Tools</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Professional features designed for healthcare professionals and researchers
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="glass-card p-8 rounded-2xl">
+                        <div class="text-5xl mb-4">🧬</div>
+                        <h3 class="text-xl font-bold mb-3">Mendelian Inheritance Analysis</h3>
+                        <p class="text-gray-600">
+                            Supports autosomal dominant, recessive, polygenic, and sex-linked inheritance patterns with
+                            validated genetic models and clinical accuracy.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <div class="text-5xl mb-4">📊</div>
+                        <h3 class="text-xl font-bold mb-3">Risk Visualization</h3>
+                        <p class="text-gray-600">
+                            Interactive displays and professional risk gauges for clear clinical interpretation and
+                            patient communication.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-8 rounded-2xl">
+                        <div class="text-5xl mb-4">📋</div>
+                        <h3 class="text-xl font-bold mb-3">Clinical Reports</h3>
+                        <p class="text-gray-600">
+                            Comprehensive reports suitable for medical consultation, patient records, and genetic
+                            counseling sessions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inheritance Types Section -->
+            <div class="max-w-6xl mx-auto px-6 py-16">
+                <div class="text-center mb-12">
+                    <h2 class="text-4xl font-bold text-gray-900 mb-4">Inheritance Patterns</h2>
+                    <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                        Understanding how genetic disorders are inherited
+                    </p>
+                </div>
+
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-purple-600 mb-2">Autosomal Dominant</h3>
+                        <p class="text-sm text-gray-600 mb-3">Child's risk is the average of both parents' risks</p>
+                        <p class="text-xs text-gray-500 italic">Huntington's, Marfan syndrome</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-blue-600 mb-2">Autosomal Recessive</h3>
+                        <p class="text-sm text-gray-600 mb-3">Child's risk is the product of both parents' risks</p>
+                        <p class="text-xs text-gray-500 italic">Cystic fibrosis, Sickle cell</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-indigo-600 mb-2">Polygenic</h3>
+                        <p class="text-sm text-gray-600 mb-3">Combined probability from both parents</p>
+                        <p class="text-xs text-gray-500 italic">Type 2 diabetes, Hypertension</p>
+                    </div>
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-lg font-bold text-pink-600 mb-2">Sex-Linked</h3>
+                        <p class="text-sm text-gray-600 mb-3">Different risks for male and female children</p>
+                        <p class="text-xs text-gray-500 italic">Hemophilia, Color blindness</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Disclaimer Section -->
+            <div class="max-w-4xl mx-auto px-6 pb-16">
+                <div class="glass-card p-6 rounded-2xl bg-yellow-50 border-2 border-yellow-200">
+                    <div class="flex items-start">
+                        <span class="text-3xl mr-4">⚠️</span>
+                        <div>
+                            <h3 class="font-bold text-gray-900 mb-2 text-lg">Important Medical Disclaimer</h3>
+                            <p class="text-gray-700 leading-relaxed mb-3">
+                                PredictaGen is an <strong>educational and research tool</strong> designed for academic
+                                and professional development purposes.
+                                This platform is <strong>NOT intended for clinical diagnosis</strong> or medical
+                                decision-making. All predictions are
+                                estimates based on simplified genetic models and should not replace professional medical
+                                consultation.
+                            </p>
+                            <p class="text-gray-700 font-medium">
+                                Always consult qualified healthcare professionals for medical advice and genetic
+                                counseling.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment Flow -->
+        <div id="assessment-page" class="hidden min-h-screen py-12">
+            <div class="max-w-4xl mx-auto px-6">
+                <!-- Parent Selection -->
+                <div id="parent-selection" class="fade-in">
+                    <div class="question-card">
+                        <h2 class="text-3xl font-bold mb-4 text-gray-900">Who are we assessing first?</h2>
+                        <p class="text-gray-600 mb-8">Choose which parent to start with</p>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div onclick="selectParent('father')"
+                                class="parent-select-card glass-card p-8 rounded-2xl text-center">
+                                <div class="text-6xl mb-4">👨</div>
+                                <h3 class="text-2xl font-bold mb-2">Father</h3>
+                                <p class="text-gray-600">We'll assess the father first</p>
+                            </div>
+                            <div onclick="selectParent('mother')"
+                                class="parent-select-card glass-card p-8 rounded-2xl text-center">
+                                <div class="text-6xl mb-4">👩</div>
+                                <h3 class="text-2xl font-bold mb-2">Mother</h3>
+                                <p class="text-gray-600">We'll assess the mother first</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Flow -->
+                <div id="question-flow" class="hidden">
+                    <div class="progress-bar mb-8">
+                        <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                    </div>
+
+                    <div id="question-container" class="question-card fade-in">
+                        <!-- Questions will be dynamically inserted here -->
+                    </div>
+
+                    <div class="flex justify-between mt-8 flex-wrap gap-3">
+                        <button id="prev-btn" onclick="previousQuestion()" class="btn-outline" style="display: none;">
+                            ← Previous
+                        </button>
+                        <div class="flex gap-3 flex-wrap">
+                            <button id="mother-assessment-btn" onclick="startMotherAssessment()" class="btn-outline"
+                                style="display: none; background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); color: white; border: none;">
+                                👩 Mother's Assessment
+                            </button>
+                            <button id="skip-btn" onclick="skipToResults()" class="btn-outline" style="display: none;">
+                                ⏭️ Skip to Results
+                            </button>
+                            <button id="next-btn" onclick="nextQuestion()" class="btn-modern" style="display: none;">
+                                Next →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div id="results-page" class="hidden">
+                    <div class="question-card fade-in">
+                        <h2 class="text-3xl font-bold mb-8 text-center">Assessment Results</h2>
+                        <div id="results-content">
+                            <!-- Results will be inserted here -->
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 mt-8">
+                            <button onclick="showHome()" class="btn-outline flex-1">
+                                🏠 Return to Home
+                            </button>
+                            <button onclick="startAssessment()" class="btn-outline flex-1">
+                                🔄 New Assessment
+                            </button>
+                            <button onclick="downloadPDF()" class="btn-modern flex-1">
+                                📥 Download Report
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Page -->
+        <div id="history-page" class="hidden min-h-screen py-12">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="question-card">
+                    <h2 class="text-3xl font-bold mb-8">Assessment History</h2>
+                    <div id="history-content">
+                        <p class="text-gray-600 text-center py-8">No assessments yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Question Database
+        const questions = {
+            // General Family History Questions
+            general: [
+                {
+                    id: 'family_history',
+                    text: 'Do you have a family history of genetic disorders?',
+                    category: 'general',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 30 },
+                        { text: 'Yes, one family member', value: 'medium', score: 15 },
+                        { text: 'Not that I know of', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 10 }
+                    ]
+                },
+                {
+                    id: 'age',
+                    text: 'What is your current age?',
+                    category: 'general',
+                    options: [
+                        { text: 'Under 30', value: 'young', score: 5 },
+                        { text: '30-45', value: 'middle', score: 10 },
+                        { text: '45-60', value: 'older', score: 15 },
+                        { text: 'Over 60', value: 'elderly', score: 20 }
+                    ]
+                },
+                {
+                    id: 'ethnicity',
+                    text: 'What is your ethnic background? (Some genetic conditions are more common in certain populations)',
+                    category: 'general',
+                    options: [
+                        { text: 'African/Black', value: 'african', score: 10 },
+                        { text: 'Ashkenazi Jewish', value: 'ashkenazi', score: 10 },
+                        { text: 'Mediterranean', value: 'mediterranean', score: 10 },
+                        { text: 'Asian', value: 'asian', score: 10 },
+                        { text: 'European/Caucasian', value: 'european', score: 10 },
+                        { text: 'Mixed/Other', value: 'mixed', score: 10 },
+                        { text: 'Prefer not to answer', value: 'unknown', score: 10 }
+                    ]
+                }
+            ],
+
+            // Metabolic Disorders - Type 2 Diabetes
+            metabolic: [
+                // Type 2 Diabetes (5 questions)
+                {
+                    id: 'diabetes_symptoms',
+                    text: 'Have you experienced symptoms like excessive thirst, frequent urination, or unexplained weight loss?',
+                    category: 'metabolic',
+                    disease: 'type2_diabetes',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 40 },
+                        { text: 'Yes, some symptoms', value: 'medium', score: 20 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 10 }
+                    ]
+                },
+                {
+                    id: 'diabetes_family',
+                    text: 'Do you have a family history of Type 2 diabetes?',
+                    category: 'metabolic',
+                    disease: 'type2_diabetes',
+                    options: [
+                        { text: 'Yes, both parents', value: 'high', score: 50 },
+                        { text: 'Yes, one parent', value: 'medium', score: 30 },
+                        { text: 'Yes, siblings', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'diabetes_testing',
+                    text: 'Have you had blood glucose or HbA1c testing done?',
+                    category: 'metabolic',
+                    disease: 'type2_diabetes',
+                    options: [
+                        { text: 'Yes, with elevated results', value: 'high', score: 45 },
+                        { text: 'Yes, with prediabetes', value: 'medium', score: 30 },
+                        { text: 'Yes, with normal results', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 12 }
+                    ]
+                },
+                {
+                    id: 'diabetes_lifestyle',
+                    text: 'Do you have a sedentary lifestyle, obesity, or poor diet habits?',
+                    category: 'metabolic',
+                    disease: 'type2_diabetes',
+                    options: [
+                        { text: 'Yes, all factors', value: 'high', score: 35 },
+                        { text: 'Yes, some factors', value: 'medium', score: 20 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'diabetes_gestational',
+                    text: 'For women: Have you had gestational diabetes during pregnancy?',
+                    category: 'metabolic',
+                    disease: 'type2_diabetes',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Not applicable', value: 'na', score: 5 }
+                    ]
+                },
+
+                // Type 1 Diabetes (5 questions)
+                {
+                    id: 'type1_diabetes_age',
+                    text: 'Were you or family members diagnosed with diabetes before age 30?',
+                    category: 'metabolic',
+                    disease: 'type1_diabetes',
+                    options: [
+                        { text: 'Yes, myself', value: 'high', score: 60 },
+                        { text: 'Yes, family member', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'type1_diabetes_autoimmune',
+                    text: 'Do you have other autoimmune conditions (thyroid, celiac, etc.)?',
+                    category: 'metabolic',
+                    disease: 'type1_diabetes',
+                    options: [
+                        { text: 'Yes, multiple', value: 'high', score: 35 },
+                        { text: 'Yes, one', value: 'medium', score: 20 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'type1_diabetes_family',
+                    text: 'Family history of Type 1 diabetes?',
+                    category: 'metabolic',
+                    disease: 'type1_diabetes',
+                    options: [
+                        { text: 'Yes, first-degree relative', value: 'high', score: 45 },
+                        { text: 'Yes, extended family', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'type1_diabetes_symptoms',
+                    text: 'Have you experienced sudden onset of excessive thirst, frequent urination, or rapid weight loss?',
+                    category: 'metabolic',
+                    disease: 'type1_diabetes',
+                    options: [
+                        { text: 'Yes, all symptoms', value: 'high', score: 50 },
+                        { text: 'Yes, some symptoms', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'type1_diabetes_ketones',
+                    text: 'Have you experienced diabetic ketoacidosis or high ketone levels?',
+                    category: 'metabolic',
+                    disease: 'type1_diabetes',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 55 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 10 }
+                    ]
+                },
+
+                // PKU (Phenylketonuria) (4 questions)
+                {
+                    id: 'pku_newborn',
+                    text: 'Were you or a family member diagnosed with PKU through newborn screening?',
+                    category: 'metabolic',
+                    disease: 'pku',
+                    options: [
+                        { text: 'Yes, myself', value: 'high', score: 60 },
+                        { text: 'Yes, family member', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure about screening', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'pku_symptoms',
+                    text: 'Have you experienced developmental delays, seizures, or musty-smelling urine?',
+                    category: 'metabolic',
+                    disease: 'pku',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 50 },
+                        { text: 'Yes, one symptom', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'pku_family',
+                    text: 'Family history of PKU or metabolic disorders?',
+                    category: 'metabolic',
+                    disease: 'pku',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'pku_diet',
+                    text: 'Do you follow a special low-protein diet or phenylalanine restriction?',
+                    category: 'metabolic',
+                    disease: 'pku',
+                    options: [
+                        { text: 'Yes, diagnosed with PKU', value: 'high', score: 55 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Gaucher Disease (4 questions)
+                {
+                    id: 'gaucher_symptoms',
+                    text: 'Do you experience enlarged liver/spleen, bone pain, or easy bruising?',
+                    category: 'metabolic',
+                    disease: 'gaucher',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 50 },
+                        { text: 'Yes, some symptoms', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'gaucher_family',
+                    text: 'Family history of Gaucher disease?',
+                    category: 'metabolic',
+                    disease: 'gaucher',
+                    options: [
+                        { text: 'Yes, Ashkenazi Jewish descent', value: 'high', score: 45 },
+                        { text: 'Yes, other ancestry', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'gaucher_testing',
+                    text: 'Have you had enzyme testing or genetic testing for Gaucher disease?',
+                    category: 'metabolic',
+                    disease: 'gaucher',
+                    options: [
+                        { text: 'Yes, positive results', value: 'high', score: 55 },
+                        { text: 'Yes, carrier status', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'gaucher_ashkenazi',
+                    text: 'Are you of Ashkenazi Jewish descent?',
+                    category: 'metabolic',
+                    disease: 'gaucher',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Tay-Sachs Disease (4 questions)
+                {
+                    id: 'taysachs_family',
+                    text: 'Family history of Tay-Sachs disease?',
+                    category: 'metabolic',
+                    disease: 'taysachs',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'taysachs_ashkenazi',
+                    text: 'Are you of Ashkenazi Jewish, French Canadian, or Cajun descent?',
+                    category: 'metabolic',
+                    disease: 'taysachs',
+                    options: [
+                        { text: 'Yes, Ashkenazi Jewish', value: 'high', score: 40 },
+                        { text: 'Yes, other high-risk ancestry', value: 'high', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'taysachs_carrier',
+                    text: 'Have you been tested for Tay-Sachs carrier status?',
+                    category: 'metabolic',
+                    disease: 'taysachs',
+                    options: [
+                        { text: 'Yes, carrier', value: 'high', score: 45 },
+                        { text: 'Yes, not a carrier', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'taysachs_vision',
+                    text: 'Have you or family members experienced vision loss or neurological decline in childhood?',
+                    category: 'metabolic',
+                    disease: 'taysachs',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 55 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                }
+            ],
+
+            // Cardiovascular Disorders
+            cardiovascular: [
+                // Hypertension (5 questions)
+                {
+                    id: 'hypertension',
+                    text: 'Do you have high blood pressure or hypertension?',
+                    category: 'cardiovascular',
+                    disease: 'hypertension',
+                    options: [
+                        { text: 'Yes, diagnosed and on medication', value: 'high', score: 45 },
+                        { text: 'Yes, borderline/elevated', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hypertension_family',
+                    text: 'Family history of hypertension or high blood pressure?',
+                    category: 'cardiovascular',
+                    disease: 'hypertension',
+                    options: [
+                        { text: 'Yes, both parents', value: 'high', score: 50 },
+                        { text: 'Yes, one parent', value: 'medium', score: 30 },
+                        { text: 'Yes, siblings', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hypertension_lifestyle',
+                    text: 'Do you have high sodium intake, obesity, or sedentary lifestyle?',
+                    category: 'cardiovascular',
+                    disease: 'hypertension',
+                    options: [
+                        { text: 'Yes, multiple factors', value: 'high', score: 35 },
+                        { text: 'Yes, one factor', value: 'medium', score: 20 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hypertension_age',
+                    text: 'Were you diagnosed with hypertension before age 50?',
+                    category: 'cardiovascular',
+                    disease: 'hypertension',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Not diagnosed', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hypertension_medication',
+                    text: 'Do you require multiple medications to control blood pressure?',
+                    category: 'cardiovascular',
+                    disease: 'hypertension',
+                    options: [
+                        { text: 'Yes, multiple medications', value: 'high', score: 40 },
+                        { text: 'Yes, one medication', value: 'medium', score: 25 },
+                        { text: 'No medications needed', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Familial Hypercholesterolemia (5 questions)
+                {
+                    id: 'fh_cholesterol',
+                    text: 'Do you have very high LDL cholesterol levels (above 190 mg/dL)?',
+                    category: 'cardiovascular',
+                    disease: 'familial_hypercholesterolemia',
+                    options: [
+                        { text: 'Yes, very high', value: 'high', score: 50 },
+                        { text: 'Yes, moderately high', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'fh_family',
+                    text: 'Family history of very high cholesterol or early heart attacks?',
+                    category: 'cardiovascular',
+                    disease: 'familial_hypercholesterolemia',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 55 },
+                        { text: 'Yes, one family member', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'fh_heart_attack',
+                    text: 'Family history of heart attacks before age 50?',
+                    category: 'cardiovascular',
+                    disease: 'familial_hypercholesterolemia',
+                    options: [
+                        { text: 'Yes, multiple relatives', value: 'high', score: 50 },
+                        { text: 'Yes, one relative', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'fh_xanthomas',
+                    text: 'Do you have yellowish bumps on skin, tendons, or around eyes (xanthomas)?',
+                    category: 'cardiovascular',
+                    disease: 'familial_hypercholesterolemia',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 55 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 10 }
+                    ]
+                },
+                {
+                    id: 'fh_genetic_testing',
+                    text: 'Have you had genetic testing for LDL receptor mutations?',
+                    category: 'cardiovascular',
+                    disease: 'familial_hypercholesterolemia',
+                    options: [
+                        { text: 'Yes, positive', value: 'high', score: 60 },
+                        { text: 'Yes, negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+
+                // Long QT Syndrome (4 questions)
+                {
+                    id: 'longqt_symptoms',
+                    text: 'Have you experienced fainting spells, seizures, or sudden cardiac events?',
+                    category: 'cardiovascular',
+                    disease: 'long_qt_syndrome',
+                    options: [
+                        { text: 'Yes, multiple episodes', value: 'high', score: 55 },
+                        { text: 'Yes, one episode', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'longqt_family',
+                    text: 'Family history of Long QT syndrome or sudden cardiac death?',
+                    category: 'cardiovascular',
+                    disease: 'long_qt_syndrome',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'longqt_ecg',
+                    text: 'Have you had an ECG showing prolonged QT interval?',
+                    category: 'cardiovascular',
+                    disease: 'long_qt_syndrome',
+                    options: [
+                        { text: 'Yes, confirmed', value: 'high', score: 55 },
+                        { text: 'Yes, borderline', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'longqt_medications',
+                    text: 'Do you take medications that prolong QT interval (antibiotics, antidepressants)?',
+                    category: 'cardiovascular',
+                    disease: 'long_qt_syndrome',
+                    options: [
+                        { text: 'Yes, and have symptoms', value: 'high', score: 45 },
+                        { text: 'Yes, but no symptoms', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Marfan Syndrome (5 questions)
+                {
+                    id: 'marfan_body',
+                    text: 'Do you have unusually tall height, long arms/legs, or flexible joints?',
+                    category: 'cardiovascular',
+                    disease: 'marfan_syndrome',
+                    options: [
+                        { text: 'Yes, multiple features', value: 'high', score: 45 },
+                        { text: 'Yes, some features', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'marfan_family',
+                    text: 'Family history of Marfan syndrome?',
+                    category: 'cardiovascular',
+                    disease: 'marfan_syndrome',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'marfan_heart',
+                    text: 'Do you have aortic dilation, mitral valve prolapse, or heart murmurs?',
+                    category: 'cardiovascular',
+                    disease: 'marfan_syndrome',
+                    options: [
+                        { text: 'Yes, multiple issues', value: 'high', score: 55 },
+                        { text: 'Yes, one issue', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'marfan_eyes',
+                    text: 'Do you have lens dislocation, nearsightedness, or eye problems?',
+                    category: 'cardiovascular',
+                    disease: 'marfan_syndrome',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'marfan_genetic',
+                    text: 'Have you had genetic testing for FBN1 gene mutations?',
+                    category: 'cardiovascular',
+                    disease: 'marfan_syndrome',
+                    options: [
+                        { text: 'Yes, positive', value: 'high', score: 60 },
+                        { text: 'Yes, negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                }
+            ],
+
+            // Neurological Disorders
+            neurological: [
+                // Huntington's Disease (5 questions)
+                {
+                    id: 'huntingtons_family',
+                    text: 'Family history of Huntington\'s disease?',
+                    category: 'neurological',
+                    disease: 'huntingtons',
+                    options: [
+                        { text: 'Yes, parent or sibling', value: 'high', score: 55 },
+                        { text: 'Yes, extended family', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'huntingtons_movement',
+                    text: 'Do you experience involuntary movements, chorea, or motor coordination problems?',
+                    category: 'neurological',
+                    disease: 'huntingtons',
+                    options: [
+                        { text: 'Yes, frequent', value: 'high', score: 50 },
+                        { text: 'Yes, occasional', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'huntingtons_cognitive',
+                    text: 'Do you experience memory problems, confusion, or personality changes?',
+                    category: 'neurological',
+                    disease: 'huntingtons',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 45 },
+                        { text: 'Yes, some symptoms', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'huntingtons_age',
+                    text: 'Did symptoms start before age 50?',
+                    category: 'neurological',
+                    disease: 'huntingtons',
+                    options: [
+                        { text: 'Yes, early onset', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'No symptoms', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'huntingtons_genetic',
+                    text: 'Have you had genetic testing for CAG repeat expansion in HTT gene?',
+                    category: 'neurological',
+                    disease: 'huntingtons',
+                    options: [
+                        { text: 'Yes, positive', value: 'high', score: 60 },
+                        { text: 'Yes, negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+
+                // Alzheimer's Disease (5 questions)
+                {
+                    id: 'alzheimers_family',
+                    text: 'Family history of Alzheimer\'s disease or early-onset dementia?',
+                    category: 'neurological',
+                    disease: 'alzheimers',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 50 },
+                        { text: 'Yes, one family member', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alzheimers_memory',
+                    text: 'Do you experience significant memory loss, especially recent events?',
+                    category: 'neurological',
+                    disease: 'alzheimers',
+                    options: [
+                        { text: 'Yes, severe', value: 'high', score: 50 },
+                        { text: 'Yes, mild', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alzheimers_age',
+                    text: 'Did memory problems start before age 65?',
+                    category: 'neurological',
+                    disease: 'alzheimers',
+                    options: [
+                        { text: 'Yes, early onset', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'No memory problems', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alzheimers_apoe',
+                    text: 'Have you had genetic testing for APOE4 allele?',
+                    category: 'neurological',
+                    disease: 'alzheimers',
+                    options: [
+                        { text: 'Yes, APOE4 positive', value: 'high', score: 40 },
+                        { text: 'Yes, APOE4 negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'alzheimers_cognitive',
+                    text: 'Do you have difficulty with language, problem-solving, or daily tasks?',
+                    category: 'neurological',
+                    disease: 'alzheimers',
+                    options: [
+                        { text: 'Yes, significant difficulty', value: 'high', score: 45 },
+                        { text: 'Yes, mild difficulty', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Parkinson's Disease (5 questions)
+                {
+                    id: 'parkinsons_family',
+                    text: 'Family history of Parkinson\'s disease?',
+                    category: 'neurological',
+                    disease: 'parkinsons',
+                    options: [
+                        { text: 'Yes, first-degree relative', value: 'high', score: 45 },
+                        { text: 'Yes, extended family', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'parkinsons_tremor',
+                    text: 'Do you experience tremors, shaking, or rigidity in hands or limbs?',
+                    category: 'neurological',
+                    disease: 'parkinsons',
+                    options: [
+                        { text: 'Yes, frequent', value: 'high', score: 50 },
+                        { text: 'Yes, occasional', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'parkinsons_movement',
+                    text: 'Do you have slow movement, balance problems, or shuffling gait?',
+                    category: 'neurological',
+                    disease: 'parkinsons',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 45 },
+                        { text: 'Yes, one symptom', value: 'medium', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'parkinsons_age',
+                    text: 'Did movement problems start before age 50?',
+                    category: 'neurological',
+                    disease: 'parkinsons',
+                    options: [
+                        { text: 'Yes, early onset', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'No movement problems', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'parkinsons_smell',
+                    text: 'Have you lost your sense of smell or experienced changes?',
+                    category: 'neurological',
+                    disease: 'parkinsons',
+                    options: [
+                        { text: 'Yes, significant loss', value: 'high', score: 35 },
+                        { text: 'Yes, mild loss', value: 'medium', score: 20 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Epilepsy (4 questions)
+                {
+                    id: 'epilepsy_seizures',
+                    text: 'Have you experienced seizures or convulsions?',
+                    category: 'neurological',
+                    disease: 'epilepsy',
+                    options: [
+                        { text: 'Yes, multiple seizures', value: 'high', score: 55 },
+                        { text: 'Yes, one seizure', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'epilepsy_family',
+                    text: 'Family history of epilepsy or seizures?',
+                    category: 'neurological',
+                    disease: 'epilepsy',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'epilepsy_trigger',
+                    text: 'Do you experience staring spells, jerking movements, or loss of consciousness?',
+                    category: 'neurological',
+                    disease: 'epilepsy',
+                    options: [
+                        { text: 'Yes, frequently', value: 'high', score: 50 },
+                        { text: 'Yes, occasionally', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'epilepsy_eeg',
+                    text: 'Have you had an EEG showing abnormal brain activity?',
+                    category: 'neurological',
+                    disease: 'epilepsy',
+                    options: [
+                        { text: 'Yes, abnormal', value: 'high', score: 55 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+
+                // ALS (Amyotrophic Lateral Sclerosis) (4 questions)
+                {
+                    id: 'als_weakness',
+                    text: 'Do you experience progressive muscle weakness or twitching?',
+                    category: 'neurological',
+                    disease: 'als',
+                    options: [
+                        { text: 'Yes, progressive', value: 'high', score: 55 },
+                        { text: 'Yes, mild', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'als_family',
+                    text: 'Family history of ALS or motor neuron disease?',
+                    category: 'neurological',
+                    disease: 'als',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'als_speech',
+                    text: 'Do you have difficulty speaking, swallowing, or breathing?',
+                    category: 'neurological',
+                    disease: 'als',
+                    options: [
+                        { text: 'Yes, multiple issues', value: 'high', score: 55 },
+                        { text: 'Yes, one issue', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'als_age',
+                    text: 'Did symptoms start between ages 40-70?',
+                    category: 'neurological',
+                    disease: 'als',
+                    options: [
+                        { text: 'Yes, in this age range', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'No symptoms', value: 'low', score: 5 }
+                    ]
+                }
+            ],
+
+            // Cancer Syndromes
+            cancer: [
+                // Breast/Ovarian Cancer (5 questions)
+                {
+                    id: 'breast_cancer_family',
+                    text: 'Family history of breast or ovarian cancer?',
+                    category: 'cancer',
+                    disease: 'breast_ovarian_cancer',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 55 },
+                        { text: 'Yes, one family member', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'breast_cancer_age',
+                    text: 'Family history of breast/ovarian cancer before age 50?',
+                    category: 'cancer',
+                    disease: 'breast_ovarian_cancer',
+                    options: [
+                        { text: 'Yes, multiple relatives', value: 'high', score: 60 },
+                        { text: 'Yes, one relative', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'breast_cancer_brca',
+                    text: 'Have you had BRCA1/BRCA2 genetic testing?',
+                    category: 'cancer',
+                    disease: 'breast_ovarian_cancer',
+                    options: [
+                        { text: 'Yes, positive mutation', value: 'high', score: 65 },
+                        { text: 'Yes, negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 20 }
+                    ]
+                },
+                {
+                    id: 'breast_cancer_personal',
+                    text: 'Personal history of breast or ovarian cancer?',
+                    category: 'cancer',
+                    disease: 'breast_ovarian_cancer',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 60 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'breast_cancer_ashkenazi',
+                    text: 'Are you of Ashkenazi Jewish descent? (Higher BRCA risk)',
+                    category: 'cancer',
+                    disease: 'breast_ovarian_cancer',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Colon Cancer (5 questions)
+                {
+                    id: 'colon_cancer_family',
+                    text: 'Family history of colon cancer or colorectal polyps?',
+                    category: 'cancer',
+                    disease: 'colon_cancer',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 55 },
+                        { text: 'Yes, one family member', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'colon_cancer_age',
+                    text: 'Family history of colon cancer before age 50?',
+                    category: 'cancer',
+                    disease: 'colon_cancer',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 60 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'colon_cancer_polyps',
+                    text: 'Personal history of multiple polyps or adenomas?',
+                    category: 'cancer',
+                    disease: 'colon_cancer',
+                    options: [
+                        { text: 'Yes, multiple', value: 'high', score: 55 },
+                        { text: 'Yes, one', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'colon_cancer_lynch',
+                    text: 'Family history consistent with Lynch syndrome (HNPCC)?',
+                    category: 'cancer',
+                    disease: 'colon_cancer',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 55 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 20 }
+                    ]
+                },
+                {
+                    id: 'colon_cancer_screening',
+                    text: 'Have you had colonoscopy showing advanced polyps or cancer?',
+                    category: 'cancer',
+                    disease: 'colon_cancer',
+                    options: [
+                        { text: 'Yes, cancer found', value: 'high', score: 60 },
+                        { text: 'Yes, advanced polyps', value: 'high', score: 50 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+
+                // Lynch Syndrome (4 questions)
+                {
+                    id: 'lynch_family',
+                    text: 'Family history of multiple cancers (colon, endometrial, stomach, ovarian)?',
+                    category: 'cancer',
+                    disease: 'lynch_syndrome',
+                    options: [
+                        { text: 'Yes, multiple cancer types', value: 'high', score: 60 },
+                        { text: 'Yes, one cancer type', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'lynch_age',
+                    text: 'Family history of cancers diagnosed before age 50?',
+                    category: 'cancer',
+                    disease: 'lynch_syndrome',
+                    options: [
+                        { text: 'Yes, multiple relatives', value: 'high', score: 55 },
+                        { text: 'Yes, one relative', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'lynch_genetic',
+                    text: 'Have you had genetic testing for MMR gene mutations?',
+                    category: 'cancer',
+                    disease: 'lynch_syndrome',
+                    options: [
+                        { text: 'Yes, positive', value: 'high', score: 65 },
+                        { text: 'Yes, negative', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 20 }
+                    ]
+                },
+                {
+                    id: 'lynch_personal',
+                    text: 'Personal history of endometrial, stomach, or ovarian cancer?',
+                    category: 'cancer',
+                    disease: 'lynch_syndrome',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 60 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                }
+            ],
+
+            // Blood Disorders
+            blood: [
+                // Hemophilia A (5 questions)
+                {
+                    id: 'hemophilia_family',
+                    text: 'Family history of hemophilia or bleeding disorders?',
+                    category: 'blood',
+                    disease: 'hemophilia_a',
+                    options: [
+                        { text: 'Yes, multiple family members', value: 'high', score: 55 },
+                        { text: 'Yes, one family member', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hemophilia_bleeding',
+                    text: 'Do you experience prolonged bleeding from cuts, dental work, or surgery?',
+                    category: 'blood',
+                    disease: 'hemophilia_a',
+                    options: [
+                        { text: 'Yes, frequently', value: 'high', score: 55 },
+                        { text: 'Yes, occasionally', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hemophilia_bruising',
+                    text: 'Do you bruise easily or have spontaneous bleeding into joints/muscles?',
+                    category: 'blood',
+                    disease: 'hemophilia_a',
+                    options: [
+                        { text: 'Yes, frequent', value: 'high', score: 50 },
+                        { text: 'Yes, occasional', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'hemophilia_factor8',
+                    text: 'Have you had Factor VIII testing showing low levels?',
+                    category: 'blood',
+                    disease: 'hemophilia_a',
+                    options: [
+                        { text: 'Yes, very low', value: 'high', score: 60 },
+                        { text: 'Yes, moderately low', value: 'high', score: 50 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'hemophilia_sex',
+                    text: 'Are you male? (Hemophilia A is X-linked, primarily affects males)',
+                    category: 'blood',
+                    disease: 'hemophilia_a',
+                    options: [
+                        { text: 'Yes, male', value: 'high', score: 20 },
+                        { text: 'No, female (carrier possible)', value: 'medium', score: 15 }
+                    ]
+                },
+
+                // Sickle Cell Anemia (5 questions)
+                {
+                    id: 'sickle_cell_family',
+                    text: 'Family history of sickle cell anemia or trait?',
+                    category: 'blood',
+                    disease: 'sickle_cell',
+                    options: [
+                        { text: 'Yes, both parents', value: 'high', score: 60 },
+                        { text: 'Yes, one parent', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'sickle_cell_ethnicity',
+                    text: 'Are you of African, Mediterranean, or Middle Eastern descent?',
+                    category: 'blood',
+                    disease: 'sickle_cell',
+                    options: [
+                        { text: 'Yes, African descent', value: 'high', score: 30 },
+                        { text: 'Yes, other high-risk ancestry', value: 'high', score: 25 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'sickle_cell_crisis',
+                    text: 'Do you experience pain crises, fatigue, or episodes of severe pain?',
+                    category: 'blood',
+                    disease: 'sickle_cell',
+                    options: [
+                        { text: 'Yes, frequent crises', value: 'high', score: 55 },
+                        { text: 'Yes, occasional', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'sickle_cell_testing',
+                    text: 'Have you had hemoglobin electrophoresis or genetic testing?',
+                    category: 'blood',
+                    disease: 'sickle_cell',
+                    options: [
+                        { text: 'Yes, sickle cell disease', value: 'high', score: 60 },
+                        { text: 'Yes, sickle cell trait', value: 'medium', score: 40 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+                {
+                    id: 'sickle_cell_anemia',
+                    text: 'Do you have anemia, frequent infections, or delayed growth?',
+                    category: 'blood',
+                    disease: 'sickle_cell',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 50 },
+                        { text: 'Yes, one symptom', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+
+                // Thalassemia (4 questions)
+                {
+                    id: 'thalassemia_family',
+                    text: 'Family history of thalassemia?',
+                    category: 'blood',
+                    disease: 'thalassemia',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'thalassemia_ethnicity',
+                    text: 'Are you of Mediterranean, Asian, or Middle Eastern descent?',
+                    category: 'blood',
+                    disease: 'thalassemia',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'thalassemia_anemia',
+                    text: 'Do you have chronic anemia, fatigue, or require frequent blood transfusions?',
+                    category: 'blood',
+                    disease: 'thalassemia',
+                    options: [
+                        { text: 'Yes, severe anemia', value: 'high', score: 55 },
+                        { text: 'Yes, mild anemia', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'thalassemia_testing',
+                    text: 'Have you had hemoglobin electrophoresis or genetic testing?',
+                    category: 'blood',
+                    disease: 'thalassemia',
+                    options: [
+                        { text: 'Yes, thalassemia major', value: 'high', score: 60 },
+                        { text: 'Yes, thalassemia minor/trait', value: 'medium', score: 40 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                }
+            ],
+
+            // Respiratory Disorders
+            respiratory: [
+                // Cystic Fibrosis (5 questions)
+                {
+                    id: 'cf_family',
+                    text: 'Family history of cystic fibrosis?',
+                    category: 'respiratory',
+                    disease: 'cystic_fibrosis',
+                    options: [
+                        { text: 'Yes, affected family member', value: 'high', score: 55 },
+                        { text: 'Yes, carrier in family', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'cf_lung',
+                    text: 'Do you have chronic lung infections, persistent cough, or difficulty breathing?',
+                    category: 'respiratory',
+                    disease: 'cystic_fibrosis',
+                    options: [
+                        { text: 'Yes, severe', value: 'high', score: 55 },
+                        { text: 'Yes, moderate', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'cf_digestive',
+                    text: 'Do you have digestive problems, poor weight gain, or pancreatic issues?',
+                    category: 'respiratory',
+                    disease: 'cystic_fibrosis',
+                    options: [
+                        { text: 'Yes, multiple symptoms', value: 'high', score: 50 },
+                        { text: 'Yes, one symptom', value: 'medium', score: 30 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'cf_sweat',
+                    text: 'Do you have very salty-tasting skin or sweat?',
+                    category: 'respiratory',
+                    disease: 'cystic_fibrosis',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 45 },
+                        { text: 'No', value: 'low', score: 5 },
+                        { text: 'Unsure', value: 'unknown', score: 10 }
+                    ]
+                },
+                {
+                    id: 'cf_genetic',
+                    text: 'Have you had genetic testing for CFTR gene mutations or sweat chloride test?',
+                    category: 'respiratory',
+                    disease: 'cystic_fibrosis',
+                    options: [
+                        { text: 'Yes, positive/abnormal', value: 'high', score: 60 },
+                        { text: 'Yes, carrier status', value: 'medium', score: 40 },
+                        { text: 'Yes, negative/normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                },
+
+                // Alpha-1 Antitrypsin Deficiency (4 questions)
+                {
+                    id: 'alpha1_family',
+                    text: 'Family history of alpha-1 antitrypsin deficiency or early emphysema?',
+                    category: 'respiratory',
+                    disease: 'alpha1_antitrypsin',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 50 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alpha1_emphysema',
+                    text: 'Do you have emphysema, COPD, or lung disease at a young age?',
+                    category: 'respiratory',
+                    disease: 'alpha1_antitrypsin',
+                    options: [
+                        { text: 'Yes, before age 50', value: 'high', score: 55 },
+                        { text: 'Yes, after age 50', value: 'medium', score: 35 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alpha1_liver',
+                    text: 'Do you have liver problems or elevated liver enzymes?',
+                    category: 'respiratory',
+                    disease: 'alpha1_antitrypsin',
+                    options: [
+                        { text: 'Yes', value: 'high', score: 40 },
+                        { text: 'No', value: 'low', score: 5 }
+                    ]
+                },
+                {
+                    id: 'alpha1_testing',
+                    text: 'Have you had alpha-1 antitrypsin level testing or genetic testing?',
+                    category: 'respiratory',
+                    disease: 'alpha1_antitrypsin',
+                    options: [
+                        { text: 'Yes, low levels/positive', value: 'high', score: 60 },
+                        { text: 'Yes, carrier status', value: 'medium', score: 35 },
+                        { text: 'Yes, normal', value: 'low', score: 8 },
+                        { text: 'No', value: 'unknown', score: 15 }
+                    ]
+                }
+            ]
+        };
+
+        // Disease Name Mapping
+        const diseaseNames = {
+            'type2_diabetes': 'Type 2 Diabetes',
+            'type1_diabetes': 'Type 1 Diabetes',
+            'pku': 'PKU (Phenylketonuria)',
+            'gaucher': 'Gaucher Disease',
+            'taysachs': 'Tay-Sachs Disease',
+            'hypertension': 'Hypertension',
+            'familial_hypercholesterolemia': 'Familial Hypercholesterolemia',
+            'long_qt_syndrome': 'Long QT Syndrome',
+            'marfan_syndrome': 'Marfan Syndrome',
+            'huntingtons': 'Huntington\'s Disease',
+            'alzheimers': 'Alzheimer\'s Disease',
+            'parkinsons': 'Parkinson\'s Disease',
+            'epilepsy': 'Epilepsy',
+            'als': 'ALS (Amyotrophic Lateral Sclerosis)',
+            'breast_ovarian_cancer': 'Breast/Ovarian Cancer',
+            'colon_cancer': 'Colon Cancer',
+            'lynch_syndrome': 'Lynch Syndrome',
+            'hemophilia_a': 'Hemophilia A',
+            'sickle_cell': 'Sickle Cell Anemia',
+            'thalassemia': 'Thalassemia',
+            'cystic_fibrosis': 'Cystic Fibrosis',
+            'alpha1_antitrypsin': 'Alpha-1 Antitrypsin Deficiency'
+        };
+
+        // Disease Inheritance Types
+        const diseaseInheritance = {
+            'type2_diabetes': 'polygenic',
+            'type1_diabetes': 'polygenic',
+            'pku': 'recessive',
+            'gaucher': 'recessive',
+            'taysachs': 'recessive',
+            'hypertension': 'polygenic',
+            'familial_hypercholesterolemia': 'dominant',
+            'long_qt_syndrome': 'dominant',
+            'marfan_syndrome': 'dominant',
+            'huntingtons': 'dominant',
+            'alzheimers': 'polygenic',
+            'parkinsons': 'polygenic',
+            'epilepsy': 'polygenic',
+            'als': 'dominant',
+            'breast_ovarian_cancer': 'dominant',
+            'colon_cancer': 'dominant',
+            'lynch_syndrome': 'dominant',
+            'hemophilia_a': 'sex-linked',
+            'sickle_cell': 'recessive',
+            'thalassemia': 'recessive',
+            'cystic_fibrosis': 'recessive',
+            'alpha1_antitrypsin': 'recessive'
+        };
+
+        // Assessment State
+        let assessmentState = {
+            currentParent: null,
+            fatherAnswers: {},
+            motherAnswers: {},
+            currentQuestionIndex: 0,
+            questionFlow: [],
+            currentParentCompleted: false
+        };
+
+        // Store current results for PDF generation
+        let currentResults = null;
+
+        // Initialize question flow (combines all categories)
+        function initializeQuestionFlow() {
+            const flow = [];
+            // Add general questions first
+            flow.push(...questions.general);
+            // Then add questions from each category
+            flow.push(...questions.metabolic);
+            flow.push(...questions.cardiovascular);
+            flow.push(...questions.neurological);
+            flow.push(...questions.cancer);
+            flow.push(...questions.blood);
+            flow.push(...questions.respiratory);
+            return flow;
+        }
+
+        // Start Assessment
+        function startAssessment() {
+            // Ask if user wants to start new or resume
+            const saved = localStorage.getItem('assessmentProgress');
+            if (saved && !confirm('Start a new assessment? (This will clear your saved progress)')) {
+                resumeAssessment();
+                return;
+            }
+
+            assessmentState = {
+                currentParent: null,
+                fatherAnswers: {},
+                motherAnswers: {},
+                currentQuestionIndex: 0,
+                questionFlow: initializeQuestionFlow(),
+                currentParentCompleted: false
+            };
+
+            // Clear saved progress
+            localStorage.removeItem('assessmentProgress');
+            document.getElementById('resume-btn').classList.add('hidden');
+
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('assessment-page').classList.remove('hidden');
+            document.getElementById('parent-selection').classList.remove('hidden');
+            document.getElementById('question-flow').classList.add('hidden');
+            document.getElementById('results-page').classList.add('hidden');
+        }
+
+        // Select Parent
+        function selectParent(parent) {
+            assessmentState.currentParent = parent;
+            document.querySelectorAll('.parent-select-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+
+            setTimeout(() => {
+                document.getElementById('parent-selection').classList.add('hidden');
+                document.getElementById('question-flow').classList.remove('hidden');
+                showQuestion();
+            }, 300);
+        }
+
+        // Get current section info
+        function getCurrentSection() {
+            const question = assessmentState.questionFlow[assessmentState.currentQuestionIndex];
+            if (!question) return null;
+
+            // Find the disease category
+            const disease = question.disease || 'general';
+            const category = question.category || 'general';
+
+            // Get disease name
+            const diseaseName = disease !== 'general' ? diseaseNames[disease] : null;
+            const categoryName = category.charAt(0).toUpperCase() + category.slice(1);
+
+            // Check if this is the first question of a new disease section
+            let isSectionStart = false;
+            if (assessmentState.currentQuestionIndex === 0) {
+                isSectionStart = true;
+            } else {
+                const prevQuestion = assessmentState.questionFlow[assessmentState.currentQuestionIndex - 1];
+                if (prevQuestion && (prevQuestion.disease !== disease || prevQuestion.category !== category)) {
+                    isSectionStart = true;
+                }
+            }
+
+            return {
+                disease: disease,
+                diseaseName: diseaseName,
+                category: category,
+                categoryName: categoryName,
+                isSectionStart: isSectionStart
+            };
+        }
+
+        // Show Question
+        function showQuestion() {
+            const question = assessmentState.questionFlow[assessmentState.currentQuestionIndex];
+            const container = document.getElementById('question-container');
+            const parentName = assessmentState.currentParent === 'father' ? 'Father' : 'Mother';
+
+            // Get saved answer if exists
+            const answers = assessmentState.currentParent === 'father'
+                ? assessmentState.fatherAnswers
+                : assessmentState.motherAnswers;
+            const savedAnswer = answers[question.id];
+
+            // Get section info
+            const sectionInfo = getCurrentSection();
+
+            container.innerHTML = `
+                ${sectionInfo && sectionInfo.isSectionStart ? `
+                    <div class="mb-6 p-4 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/30 dark:to-blue-900/30 rounded-xl border-l-4 border-purple-500 slide-in">
+                        <h3 class="text-lg font-bold text-gray-800 dark:text-gray-200">
+                            ${sectionInfo.diseaseName ? `🧬 ${sectionInfo.diseaseName}` : `📋 ${sectionInfo.categoryName} Assessment`}
+                        </h3>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                            ${sectionInfo.diseaseName ? `Questions specific to ${sectionInfo.diseaseName}` : `General ${sectionInfo.categoryName.toLowerCase()} questions`}
+                        </p>
+                    </div>
+                ` : ''}
+                <div class="mb-6 slide-in">
+                    <span class="text-purple-600 font-semibold dark:text-purple-400 text-base">${parentName}'s Assessment</span>
+                    <h2 class="question-text text-3xl font-black mt-2 mb-4" style="color: #000000 !important; font-weight: 900 !important;">
+                        ${question.text}
+                    </h2>
+                </div>
+                <div class="space-y-3">
+                    ${question.options.map((option, idx) => {
+                const isSelected = savedAnswer && savedAnswer.answer === option.text;
+                return `
+                            <button onclick="selectOption(${idx})" class="option-btn ${isSelected ? 'selected' : ''} slide-in" 
+                                    style="animation-delay: ${idx * 0.05}s" data-option="${idx}">
+                                ${option.text}
+                            </button>
+                        `;
+            }).join('')}
+                </div>
+            `;
+
+            updateProgress();
+            updateNavigationButtons();
+        }
+
+        // Select Option
+        function selectOption(index) {
+            const question = assessmentState.questionFlow[assessmentState.currentQuestionIndex];
+            const selectedOption = question.options[index];
+
+            // Remove previous selection with animation
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+                btn.classList.add('scale-in');
+            });
+
+            // Mark selected with animation
+            event.currentTarget.classList.add('selected', 'scale-in');
+
+            // Store answer
+            const answers = assessmentState.currentParent === 'father'
+                ? assessmentState.fatherAnswers
+                : assessmentState.motherAnswers;
+
+            answers[question.id] = {
+                question: question.text,
+                answer: selectedOption.text,
+                score: selectedOption.score,
+                category: question.category,
+                disease: question.disease || 'general'
+            };
+
+            // Auto-save progress
+            saveProgress();
+        }
+
+        // Next Question
+        function nextQuestion() {
+            const question = assessmentState.questionFlow[assessmentState.currentQuestionIndex];
+            const answers = assessmentState.currentParent === 'father'
+                ? assessmentState.fatherAnswers
+                : assessmentState.motherAnswers;
+
+            if (!answers[question.id]) {
+                alert('Please select an option to continue');
+                return;
+            }
+
+            if (assessmentState.currentQuestionIndex < assessmentState.questionFlow.length - 1) {
+                assessmentState.currentQuestionIndex++;
+                showQuestion();
+            } else {
+                // Completed current parent
+                assessmentState.currentParentCompleted = true;
+
+                // Check if both parents are done
+                if (assessmentState.currentParent === 'father' && Object.keys(assessmentState.motherAnswers).length === 0) {
+                    // Ask if they want to assess mother
+                    if (confirm('Father\'s assessment complete! Would you like to assess the mother as well? (Click OK for mother, Cancel to see results with father only)')) {
+                        // Switch to mother
+                        assessmentState.currentParent = 'mother';
+                        assessmentState.currentQuestionIndex = 0;
+                        assessmentState.currentParentCompleted = false;
+                        showQuestion();
+                    } else {
+                        // Only father assessed, show results
+                        calculateResults();
+                    }
+                } else if (assessmentState.currentParent === 'mother' && Object.keys(assessmentState.fatherAnswers).length === 0) {
+                    // Only mother assessed, show results
+                    calculateResults();
+                } else {
+                    // Both done, show results
+                    calculateResults();
+                }
+            }
+        }
+
+        // Skip to results (if only one parent)
+        function skipToResults() {
+            calculateResults();
+        }
+
+        // Previous Question
+        function previousQuestion() {
+            if (assessmentState.currentQuestionIndex > 0) {
+                assessmentState.currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        // Update Progress
+        function updateProgress() {
+            const totalQuestions = assessmentState.questionFlow.length;
+            const currentProgress = ((assessmentState.currentQuestionIndex + 1) / totalQuestions) * 100;
+            document.getElementById('progress-fill').style.width = currentProgress + '%';
+        }
+
+        // Update Navigation Buttons
+        function updateNavigationButtons() {
+            const prevBtn = document.getElementById('prev-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const skipBtn = document.getElementById('skip-btn');
+            const motherBtn = document.getElementById('mother-assessment-btn');
+
+            prevBtn.style.display = assessmentState.currentQuestionIndex > 0 ? 'block' : 'none';
+            nextBtn.style.display = 'block';
+
+            // Show skip button after answering at least 5 questions
+            const showSkip = assessmentState.currentQuestionIndex >= 5;
+            skipBtn.style.display = showSkip ? 'block' : 'none';
+
+            // Show Mother's Assessment button if:
+            // 1. Skip button is visible (after 5 questions)
+            // 2. Currently assessing father
+            // 3. Mother hasn't been assessed yet
+            if (motherBtn) {
+                const isFatherAssessment = assessmentState.currentParent === 'father';
+                const motherNotAssessed = Object.keys(assessmentState.motherAnswers).length === 0;
+                motherBtn.style.display = (showSkip && isFatherAssessment && motherNotAssessed) ? 'block' : 'none';
+            }
+        }
+
+        // Start Mother's Assessment
+        function startMotherAssessment() {
+            if (confirm('Start Mother\'s Assessment? Your father\'s progress will be saved.')) {
+                // Save father's progress
+                saveProgress();
+
+                // Switch to mother
+                assessmentState.currentParent = 'mother';
+                assessmentState.currentQuestionIndex = 0;
+                assessmentState.currentParentCompleted = false;
+
+                // Show question for mother
+                showQuestion();
+            }
+        }
+
+        // Calculate Risk Scores - Disease-specific
+        function calculateParentRisk(answers) {
+            const scores = {
+                metabolic: 0,
+                cardiovascular: 0,
+                neurological: 0,
+                cancer: 0,
+                blood: 0,
+                respiratory: 0,
+                general: 0
+            };
+
+            // Disease-specific scores
+            const diseaseScores = {};
+            const diseaseQuestionCounts = {};
+
+            Object.values(answers).forEach(answer => {
+                // Category scores
+                if (answer.category && scores[answer.category] !== undefined) {
+                    scores[answer.category] += answer.score;
+                }
+
+                // Disease-specific scores
+                if (answer.disease && answer.disease !== 'general') {
+                    if (!diseaseScores[answer.disease]) {
+                        diseaseScores[answer.disease] = 0;
+                        diseaseQuestionCounts[answer.disease] = 0;
+                    }
+                    diseaseScores[answer.disease] += answer.score;
+                    diseaseQuestionCounts[answer.disease]++;
+                }
+            });
+
+            // Calculate overall risk (cap at 100%)
+            const totalScore = Object.values(scores).reduce((a, b) => a + b, 0);
+            const maxPossibleScore = assessmentState.questionFlow.length * 60;
+            const riskPercentage = Math.min(100, (totalScore / maxPossibleScore) * 100);
+
+            // Calculate per-disease risks
+            const diseaseRisks = {};
+            Object.keys(diseaseScores).forEach(disease => {
+                const maxScoreForDisease = diseaseQuestionCounts[disease] * 60;
+                const diseaseRisk = maxScoreForDisease > 0
+                    ? Math.min(100, (diseaseScores[disease] / maxScoreForDisease) * 100)
+                    : 0;
+                diseaseRisks[disease] = Math.round(diseaseRisk);
+            });
+
+            return {
+                overall: Math.round(riskPercentage),
+                categoryScores: scores,
+                diseaseRisks: diseaseRisks,
+                details: answers
+            };
+        }
+
+        // Calculate Child Risk for all inheritance patterns
+        function calculateChildRisks(fatherRisk, motherRisk) {
+            // If only one parent assessed, use their risk for both
+            const fRisk = (fatherRisk || motherRisk) / 100;
+            const mRisk = (motherRisk || fatherRisk) / 100;
+
+            // For single parent: adjust calculations
+            const isSingleParent = !fatherRisk || !motherRisk;
+
+            return {
+                dominant: Math.round((fRisk + mRisk) / 2 * 100),
+                recessive: Math.round(fRisk * mRisk * 100),
+                polygenic: Math.round((1 - (1 - fRisk) * (1 - mRisk)) * 100),
+                sexLinked: {
+                    male: Math.round(mRisk * 100), // Males inherit X from mother (X-linked)
+                    female: Math.round((fRisk + mRisk) / 2 * 100) // Females get one X from each
+                },
+                isSingleParent: isSingleParent
+            };
+        }
+
+        // Calculate Results
+        function calculateResults() {
+            const fatherRisk = calculateParentRisk(assessmentState.fatherAnswers);
+            const motherRisk = calculateParentRisk(assessmentState.motherAnswers);
+
+            // Use father's risk if only father completed, mother's if only mother completed
+            const fatherRiskPercent = Object.keys(assessmentState.fatherAnswers).length > 0
+                ? fatherRisk.overall
+                : 0;
+            const motherRiskPercent = Object.keys(assessmentState.motherAnswers).length > 0
+                ? motherRisk.overall
+                : 0;
+
+            // Calculate child risks
+            const childRisks = calculateChildRisks(
+                fatherRiskPercent || motherRiskPercent,
+                motherRiskPercent || fatherRiskPercent
+            );
+
+            // Store results globally for PDF
+            currentResults = {
+                father: fatherRisk,
+                mother: motherRisk,
+                childRisks: childRisks,
+                fatherRiskPercent: fatherRiskPercent,
+                motherRiskPercent: motherRiskPercent
+            };
+
+            // Display results
+            displayResults(currentResults);
+        }
+
+        // Display Results
+        function displayResults(results) {
+            document.getElementById('question-flow').classList.add('hidden');
+            document.getElementById('results-page').classList.remove('hidden');
+
+            const fatherRisk = results.father.overall;
+            const motherRisk = results.mother.overall;
+            const childRisks = results.childRisks;
+
+            const getRiskLevel = (risk) => {
+                if (risk <= 20) return { level: 'Low', class: 'risk-low' };
+                if (risk <= 50) return { level: 'Moderate', class: 'risk-moderate' };
+                if (risk <= 80) return { level: 'High', class: 'risk-high' };
+                return { level: 'Very High', class: 'risk-very-high' };
+            };
+
+            const isSingleParent = childRisks.isSingleParent;
+            const parentAssessed = Object.keys(assessmentState.fatherAnswers).length > 0 ? 'Father' : 'Mother';
+
+            document.getElementById('results-content').innerHTML = `
+                <div class="space-y-8">
+                    ${isSingleParent ? `
+                        <div class="glass-card p-4 rounded-2xl bg-yellow-50 border border-yellow-200 mb-6">
+                            <p class="text-sm text-yellow-800">⚠️ Results based on ${parentAssessed.toLowerCase()}'s assessment only. For more accurate results, assess both parents.</p>
+                        </div>
+                    ` : ''}
+                    <!-- Parent Risks -->
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="glass-card p-6 rounded-2xl ${!fatherRisk ? 'opacity-50' : ''}">
+                            <h3 class="text-xl font-bold mb-4">👨 Father's Risk</h3>
+                            ${fatherRisk > 0 ? `
+                                <div class="text-4xl font-bold mb-2 text-purple-600">${fatherRisk}%</div>
+                                <span class="risk-badge ${getRiskLevel(fatherRisk).class}">${getRiskLevel(fatherRisk).level}</span>
+                            ` : `
+                                <div class="text-lg text-gray-400">Not assessed</div>
+                            `}
+                        </div>
+                        <div class="glass-card p-6 rounded-2xl ${!motherRisk ? 'opacity-50' : ''}">
+                            <h3 class="text-xl font-bold mb-4">👩 Mother's Risk</h3>
+                            ${motherRisk > 0 ? `
+                                <div class="text-4xl font-bold mb-2 text-blue-600">${motherRisk}%</div>
+                                <span class="risk-badge ${getRiskLevel(motherRisk).class}">${getRiskLevel(motherRisk).level}</span>
+                            ` : `
+                                <div class="text-lg text-gray-400">Not assessed</div>
+                            `}
+                        </div>
+                    </div>
+                    
+                    <!-- Child Risks by Inheritance Pattern -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6">🧬 Child Risk by Inheritance Pattern</h3>
+                        <div class="grid md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">Autosomal Dominant</h4>
+                                <div class="text-3xl font-bold text-purple-600 mb-2">${childRisks.dominant}%</div>
+                                <span class="risk-badge ${getRiskLevel(childRisks.dominant).class}">${getRiskLevel(childRisks.dominant).level}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Autosomal Recessive</h4>
+                                <div class="text-3xl font-bold text-blue-600 mb-2">${childRisks.recessive}%</div>
+                                <span class="risk-badge ${getRiskLevel(childRisks.recessive).class}">${getRiskLevel(childRisks.recessive).level}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Polygenic</h4>
+                                <div class="text-3xl font-bold text-indigo-600 mb-2">${childRisks.polygenic}%</div>
+                                <span class="risk-badge ${getRiskLevel(childRisks.polygenic).class}">${getRiskLevel(childRisks.polygenic).level}</span>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Sex-Linked</h4>
+                                <div class="space-y-2">
+                                    <div>
+                                        <span class="text-sm text-gray-600">Male Child:</span>
+                                        <span class="text-2xl font-bold text-purple-600 ml-2">${childRisks.sexLinked.male}%</span>
+                                    </div>
+                                    <div>
+                                        <span class="text-sm text-gray-600">Female Child:</span>
+                                        <span class="text-2xl font-bold text-blue-600 ml-2">${childRisks.sexLinked.female}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Inheritance Pattern Chart -->
+                        <div class="chart-container">
+                            <canvas id="inheritanceChart"></canvas>
+                        </div>
+                    </div>
+                    
+                    <!-- Data Visualizations -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6">📊 Risk Visualization</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-4">Parent Risk Comparison</h4>
+                                <div class="chart-container">
+                                    <canvas id="parentComparisonChart"></canvas>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-4">Category Risk Distribution</h4>
+                                <div class="chart-container">
+                                    <canvas id="categoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Analytics & Insights -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6">🔍 Advanced Analytics & Insights</h3>
+                        <div id="analytics-insights" class="space-y-4">
+                            ${generateAnalyticsInsights(results)}
+                        </div>
+                    </div>
+                    
+                    <!-- Disease-Specific Risks -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-2xl font-bold mb-6">📋 Disease-Specific Risk Analysis</h3>
+                        ${(() => {
+                    const allDiseases = new Set([
+                        ...Object.keys(results.father.diseaseRisks || {}),
+                        ...Object.keys(results.mother.diseaseRisks || {})
+                    ]);
+
+                    if (allDiseases.size > 0) {
+                        return `
+                                    <div class="chart-container mb-6">
+                                        <canvas id="diseaseComparisonChart"></canvas>
+                                    </div>
+                                `;
+                    }
+                    return '';
+                })()}
+                        <div class="space-y-6">
+                            ${(() => {
+                    // Get all unique diseases from both parents
+                    const allDiseases = new Set([
+                        ...Object.keys(results.father.diseaseRisks || {}),
+                        ...Object.keys(results.mother.diseaseRisks || {})
+                    ]);
+
+                    if (allDiseases.size === 0) {
+                        return '<p class="text-gray-600 text-center py-4">No disease-specific risks calculated yet.</p>';
+                    }
+
+                    return Array.from(allDiseases).map(disease => {
+                        const diseaseName = diseaseNames[disease] || disease;
+                        const inheritanceType = diseaseInheritance[disease] || 'unknown';
+                        const fatherRisk = results.father.diseaseRisks?.[disease] || 0;
+                        const motherRisk = results.mother.diseaseRisks?.[disease] || 0;
+
+                        // Calculate child risk based on inheritance type
+                        const fRisk = fatherRisk / 100;
+                        const mRisk = motherRisk / 100;
+                        let childRisk = 0;
+                        if (inheritanceType === 'dominant') {
+                            childRisk = Math.round((fRisk + mRisk) / 2 * 100);
+                        } else if (inheritanceType === 'recessive') {
+                            childRisk = Math.round(fRisk * mRisk * 100);
+                        } else if (inheritanceType === 'polygenic') {
+                            childRisk = Math.round((1 - (1 - fRisk) * (1 - mRisk)) * 100);
+                        } else if (inheritanceType === 'sex-linked') {
+                            childRisk = Math.round(mRisk * 100); // Male child risk (X-linked)
+                        }
+
+                        return `
+                                        <div class="border-b border-gray-200 pb-4 last:border-0">
+                                            <div class="flex justify-between items-start mb-3">
+                                                <div>
+                                                    <h4 class="font-bold text-lg mb-1">${diseaseName}</h4>
+                                                    <span class="text-xs text-gray-500 capitalize">${inheritanceType} inheritance</span>
+                                                </div>
+                                                <span class="risk-badge ${getRiskLevel(childRisk).class}">${getRiskLevel(childRisk).level}</span>
+                                            </div>
+                                            <div class="grid md:grid-cols-3 gap-4 mt-3">
+                                                <div class="text-center p-3 bg-purple-50 rounded-lg">
+                                                    <div class="text-sm text-gray-600 mb-1">Father</div>
+                                                    <div class="text-2xl font-bold text-purple-600">${fatherRisk}%</div>
+                                                </div>
+                                                <div class="text-center p-3 bg-blue-50 rounded-lg">
+                                                    <div class="text-sm text-gray-600 mb-1">Mother</div>
+                                                    <div class="text-2xl font-bold text-blue-600">${motherRisk}%</div>
+                                                </div>
+                                                <div class="text-center p-3 bg-indigo-50 rounded-lg">
+                                                    <div class="text-sm text-gray-600 mb-1">Child Risk</div>
+                                                    <div class="text-2xl font-bold text-indigo-600">${childRisk}%</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                    }).join('');
+                })()}
+                        </div>
+                    </div>
+                    
+                    <!-- Category Breakdown -->
+                    <div class="glass-card p-6 rounded-2xl">
+                        <h3 class="text-xl font-bold mb-4">📊 Category Risk Breakdown</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold mb-3">Father's Categories</h4>
+                                ${Object.entries(results.father.categoryScores).map(([cat, score]) => {
+                    const maxScore = Object.keys(results.father.details || {}).filter(a => results.father.details[a]?.category === cat).length * 60;
+                    const catRisk = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+                    return `
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="capitalize">${cat}:</span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-semibold">${catRisk}%</span>
+                                                <span class="risk-badge ${getRiskLevel(catRisk).class}" style="font-size: 10px; padding: 2px 8px;">${getRiskLevel(catRisk).level}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                }).join('')}
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-3">Mother's Categories</h4>
+                                ${Object.entries(results.mother.categoryScores).map(([cat, score]) => {
+                    const maxScore = Object.keys(results.mother.details || {}).filter(a => results.mother.details[a]?.category === cat).length * 60;
+                    const catRisk = maxScore > 0 ? Math.round((score / maxScore) * 100) : 0;
+                    return `
+                                        <div class="flex justify-between items-center mb-2">
+                                            <span class="capitalize">${cat}:</span>
+                                            <div class="flex items-center gap-2">
+                                                <span class="font-semibold">${catRisk}%</span>
+                                                <span class="risk-badge ${getRiskLevel(catRisk).class}" style="font-size: 10px; padding: 2px 8px;">${getRiskLevel(catRisk).level}</span>
+                                            </div>
+                                        </div>
+                                    `;
+                }).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Store results
+            const historyItem = {
+                id: Date.now(),
+                timestamp: new Date().toLocaleString(),
+                results: results
+            };
+            let history = JSON.parse(localStorage.getItem('predictionHistory') || '[]');
+            history.unshift(historyItem);
+            localStorage.setItem('predictionHistory', JSON.stringify(history));
+
+            // Create charts after DOM is updated
+            setTimeout(() => {
+                createCharts(results, childRisks);
+                setTimeout(() => createDiseaseChart(results), 200);
+            }, 100);
+        }
+
+        // Create Disease Comparison Chart
+        function createDiseaseChart(results) {
+            const allDiseases = new Set([
+                ...Object.keys(results.father.diseaseRisks || {}),
+                ...Object.keys(results.mother.diseaseRisks || {})
+            ]);
+
+            if (allDiseases.size === 0) return;
+
+            const diseaseCtx = document.getElementById('diseaseComparisonChart');
+            if (!diseaseCtx) return;
+
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e2e8f0' : '#1e293b';
+            const gridColor = isDark ? 'rgba(226, 232, 240, 0.1)' : 'rgba(226, 232, 240, 0.5)';
+
+            const diseaseData = Array.from(allDiseases).map(disease => ({
+                name: diseaseNames[disease] || disease,
+                father: results.father.diseaseRisks?.[disease] || 0,
+                mother: results.mother.diseaseRisks?.[disease] || 0
+            })).filter(d => d.father > 0 || d.mother > 0).sort((a, b) =>
+                Math.max(b.father, b.mother) - Math.max(a.father, a.mother)
+            ).slice(0, 10); // Top 10 diseases
+
+            new Chart(diseaseCtx, {
+                type: 'bar',
+                data: {
+                    labels: diseaseData.map(d => d.name),
+                    datasets: [
+                        {
+                            label: 'Father Risk %',
+                            data: diseaseData.map(d => d.father),
+                            backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Mother Risk %',
+                            data: diseaseData.map(d => d.mother),
+                            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: { color: textColor, padding: 15 }
+                        },
+                        title: {
+                            display: true,
+                            text: 'Top Disease Risks Comparison',
+                            color: textColor,
+                            font: { size: 16, weight: 'bold' }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: { color: textColor },
+                            grid: { color: gridColor }
+                        },
+                        x: {
+                            ticks: { color: textColor, maxRotation: 45, minRotation: 45 },
+                            grid: { color: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create Data Visualizations
+        function createCharts(results, childRisks) {
+            const isDark = document.body.classList.contains('dark-mode');
+            const textColor = isDark ? '#e2e8f0' : '#1e293b';
+            const gridColor = isDark ? 'rgba(226, 232, 240, 0.1)' : 'rgba(226, 232, 240, 0.5)';
+
+            // Chart 1: Inheritance Pattern Chart
+            const inheritanceCtx = document.getElementById('inheritanceChart');
+            if (inheritanceCtx) {
+                new Chart(inheritanceCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Dominant', 'Recessive', 'Polygenic', 'Sex-Linked (M)', 'Sex-Linked (F)'],
+                        datasets: [{
+                            label: 'Child Risk %',
+                            data: [
+                                childRisks.dominant,
+                                childRisks.recessive,
+                                childRisks.polygenic,
+                                childRisks.sexLinked.male,
+                                childRisks.sexLinked.female
+                            ],
+                            backgroundColor: [
+                                'rgba(102, 126, 234, 0.8)',
+                                'rgba(59, 130, 246, 0.8)',
+                                'rgba(99, 102, 241, 0.8)',
+                                'rgba(168, 85, 247, 0.8)',
+                                'rgba(236, 72, 153, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(102, 126, 234, 1)',
+                                'rgba(59, 130, 246, 1)',
+                                'rgba(99, 102, 241, 1)',
+                                'rgba(168, 85, 247, 1)',
+                                'rgba(236, 72, 153, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false },
+                            title: { display: false }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { color: textColor },
+                                grid: { color: gridColor }
+                            },
+                            x: {
+                                ticks: { color: textColor },
+                                grid: { color: gridColor }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 2: Parent Comparison Chart
+            const parentCtx = document.getElementById('parentComparisonChart');
+            if (parentCtx) {
+                new Chart(parentCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Father', 'Mother'],
+                        datasets: [{
+                            data: [results.father.overall, results.mother.overall],
+                            backgroundColor: [
+                                'rgba(102, 126, 234, 0.8)',
+                                'rgba(59, 130, 246, 0.8)'
+                            ],
+                            borderColor: [
+                                'rgba(102, 126, 234, 1)',
+                                'rgba(59, 130, 246, 1)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: textColor, padding: 15 }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Category Risk Distribution
+            const categoryCtx = document.getElementById('categoryChart');
+            if (categoryCtx) {
+                const categories = Object.keys(results.father.categoryScores);
+                const avgRisks = categories.map(cat => {
+                    const fScore = results.father.categoryScores[cat] || 0;
+                    const mScore = results.mother.categoryScores[cat] || 0;
+                    const fCount = Object.keys(results.father.details || {}).filter(a => results.father.details[a]?.category === cat).length;
+                    const mCount = Object.keys(results.mother.details || {}).filter(a => results.mother.details[a]?.category === cat).length;
+                    const fRisk = fCount > 0 ? Math.round((fScore / (fCount * 60)) * 100) : 0;
+                    const mRisk = mCount > 0 ? Math.round((mScore / (mCount * 60)) * 100) : 0;
+                    return Math.round((fRisk + mRisk) / 2);
+                });
+
+                new Chart(categoryCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: categories.map(c => c.charAt(0).toUpperCase() + c.slice(1)),
+                        datasets: [{
+                            label: 'Average Risk %',
+                            data: avgRisks,
+                            backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                            borderColor: 'rgba(102, 126, 234, 1)',
+                            borderWidth: 2,
+                            pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                            pointBorderColor: '#fff',
+                            pointHoverBackgroundColor: '#fff',
+                            pointHoverBorderColor: 'rgba(102, 126, 234, 1)'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { color: textColor, stepSize: 20 },
+                                grid: { color: gridColor },
+                                pointLabels: { color: textColor }
+                            }
+                        },
+                        plugins: {
+                            legend: {
+                                labels: { color: textColor }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        // Generate Analytics Insights
+        function generateAnalyticsInsights(results) {
+            const insights = [];
+            const fatherRisk = results.father.overall;
+            const motherRisk = results.mother.overall;
+            const avgRisk = Math.round((fatherRisk + motherRisk) / 2);
+
+            // Overall Risk Analysis
+            if (avgRisk >= 70) {
+                insights.push(`
+                    <div class="p-4 bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 rounded-lg">
+                        <h4 class="font-bold text-red-800 dark:text-red-300 mb-2">⚠️ High Overall Risk Detected</h4>
+                        <p class="text-sm text-red-700 dark:text-red-200">Combined parental risk is ${avgRisk}%, indicating elevated genetic risk. Immediate genetic counseling is strongly recommended.</p>
+                    </div>
+                `);
+            } else if (avgRisk >= 40) {
+                insights.push(`
+                    <div class="p-4 bg-orange-50 dark:bg-orange-900/20 border-l-4 border-orange-500 rounded-lg">
+                        <h4 class="font-bold text-orange-800 dark:text-orange-300 mb-2">📊 Moderate-High Risk</h4>
+                        <p class="text-sm text-orange-700 dark:text-orange-200">Combined parental risk is ${avgRisk}%. Consider genetic counseling and targeted screening.</p>
+                    </div>
+                `);
+            } else {
+                insights.push(`
+                    <div class="p-4 bg-green-50 dark:bg-green-900/20 border-l-4 border-green-500 rounded-lg">
+                        <h4 class="font-bold text-green-800 dark:text-green-300 mb-2">✅ Relatively Low Risk</h4>
+                        <p class="text-sm text-green-700 dark:text-green-200">Combined parental risk is ${avgRisk}%. Continue routine health monitoring and preventive care.</p>
+                    </div>
+                `);
+            }
+
+            // Risk Comparison
+            const riskDiff = Math.abs(fatherRisk - motherRisk);
+            if (riskDiff > 30) {
+                insights.push(`
+                    <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border-l-4 border-blue-500 rounded-lg">
+                        <h4 class="font-bold text-blue-800 dark:text-blue-300 mb-2">📈 Significant Risk Disparity</h4>
+                        <p class="text-sm text-blue-700 dark:text-blue-200">There's a ${riskDiff}% difference between parents' risks. This suggests one parent may have stronger genetic risk factors.</p>
+                    </div>
+                `);
+            }
+
+            // Top Risk Categories
+            const allCategories = new Set([
+                ...Object.keys(results.father.categoryScores || {}),
+                ...Object.keys(results.mother.categoryScores || {})
+            ]);
+
+            const categoryRisks = Array.from(allCategories).map(cat => {
+                const fScore = results.father.categoryScores[cat] || 0;
+                const mScore = results.mother.categoryScores[cat] || 0;
+                const fCount = Object.keys(results.father.details || {}).filter(a => results.father.details[a]?.category === cat).length;
+                const mCount = Object.keys(results.mother.details || {}).filter(a => results.mother.details[a]?.category === cat).length;
+                const fRisk = fCount > 0 ? (fScore / (fCount * 60)) * 100 : 0;
+                const mRisk = mCount > 0 ? (mScore / (mCount * 60)) * 100 : 0;
+                return {
+                    name: cat,
+                    risk: Math.round((fRisk + mRisk) / 2)
+                };
+            }).filter(c => c.risk > 0).sort((a, b) => b.risk - a.risk);
+
+            if (categoryRisks.length > 0) {
+                const topCategory = categoryRisks[0];
+                insights.push(`
+                    <div class="p-4 bg-purple-50 dark:bg-purple-900/20 border-l-4 border-purple-500 rounded-lg">
+                        <h4 class="font-bold text-purple-800 dark:text-purple-300 mb-2">🎯 Highest Risk Category</h4>
+                        <p class="text-sm text-purple-700 dark:text-purple-200">${topCategory.name.charAt(0).toUpperCase() + topCategory.name.slice(1)} category shows ${topCategory.risk}% average risk - focus preventive measures here.</p>
+                    </div>
+                `);
+            }
+
+            // Disease-Specific Insights
+            const allDiseases = new Set([
+                ...Object.keys(results.father.diseaseRisks || {}),
+                ...Object.keys(results.mother.diseaseRisks || {})
+            ]);
+
+            if (allDiseases.size > 0) {
+                const diseaseRisksArray = Array.from(allDiseases).map(disease => {
+                    const fRisk = results.father.diseaseRisks?.[disease] || 0;
+                    const mRisk = results.mother.diseaseRisks?.[disease] || 0;
+                    const maxRisk = Math.max(fRisk, mRisk);
+                    return {
+                        name: diseaseNames[disease] || disease,
+                        risk: maxRisk
+                    };
+                }).filter(d => d.risk > 0).sort((a, b) => b.risk - a.risk).slice(0, 3);
+
+                if (diseaseRisksArray.length > 0) {
+                    insights.push(`
+                        <div class="p-4 bg-indigo-50 dark:bg-indigo-900/20 border-l-4 border-indigo-500 rounded-lg">
+                            <h4 class="font-bold text-indigo-800 dark:text-indigo-300 mb-2">🔬 Top Risk Conditions</h4>
+                            <ul class="text-sm text-indigo-700 dark:text-indigo-200 space-y-1">
+                                ${diseaseRisksArray.map(d => `<li>• ${d.name}: ${d.risk}%</li>`).join('')}
+                            </ul>
+                        </div>
+                    `);
+                }
+            }
+
+            // Recommendations
+            insights.push(`
+                <div class="p-4 bg-gray-50 dark:bg-gray-800 border-l-4 border-gray-500 rounded-lg">
+                    <h4 class="font-bold text-gray-800 dark:text-gray-200 mb-2">💡 Next Steps</h4>
+                    <ul class="text-sm text-gray-700 dark:text-gray-300 space-y-1">
+                        <li>✓ Review detailed disease-specific risks below</li>
+                        <li>✓ Download comprehensive report with prescriptions</li>
+                        <li>✓ Schedule consultation with genetic counselor</li>
+                        <li>✓ Share results with healthcare provider</li>
+                        <li>✓ Consider family screening for identified risks</li>
+                    </ul>
+                </div>
+            `);
+
+            return insights.join('');
+        }
+
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            const body = document.body;
+            const toggle = document.getElementById('dark-mode-toggle');
+            const isDark = body.classList.contains('dark-mode');
+
+            if (isDark) {
+                body.classList.remove('dark-mode');
+                toggle.textContent = '🌙';
+                localStorage.setItem('darkMode', 'false');
+            } else {
+                body.classList.add('dark-mode');
+                toggle.textContent = '☀️';
+                localStorage.setItem('darkMode', 'true');
+            }
+
+            // Recreate charts with new theme
+            if (currentResults) {
+                setTimeout(() => {
+                    createCharts(currentResults, currentResults.childRisks);
+                    createDiseaseChart(currentResults);
+                }, 100);
+            }
+        }
+
+        // Save Progress
+        function saveProgress() {
+            const progressData = {
+                currentParent: assessmentState.currentParent,
+                fatherAnswers: assessmentState.fatherAnswers,
+                motherAnswers: assessmentState.motherAnswers,
+                currentQuestionIndex: assessmentState.currentQuestionIndex,
+                timestamp: Date.now()
+            };
+
+            localStorage.setItem('assessmentProgress', JSON.stringify(progressData));
+
+            // Show save indicator
+            const indicator = document.getElementById('save-indicator');
+            indicator.classList.add('show');
+            setTimeout(() => {
+                indicator.classList.remove('show');
+            }, 2000);
+
+            // Show resume button if progress exists
+            const resumeBtn = document.getElementById('resume-btn');
+            if (resumeBtn) {
+                resumeBtn.classList.remove('hidden');
+            }
+        }
+
+        // Resume Assessment
+        function resumeAssessment() {
+            const saved = localStorage.getItem('assessmentProgress');
+            if (!saved) {
+                alert('No saved progress found.');
+                return;
+            }
+
+            if (confirm('Resume previous assessment? Current progress will be loaded.')) {
+                const progressData = JSON.parse(saved);
+                assessmentState.currentParent = progressData.currentParent;
+                assessmentState.fatherAnswers = progressData.fatherAnswers || {};
+                assessmentState.motherAnswers = progressData.motherAnswers || {};
+                assessmentState.currentQuestionIndex = progressData.currentQuestionIndex || 0;
+                assessmentState.questionFlow = initializeQuestionFlow();
+
+                document.getElementById('home-page').classList.add('hidden');
+                document.getElementById('assessment-page').classList.remove('hidden');
+                document.getElementById('parent-selection').classList.add('hidden');
+                document.getElementById('question-flow').classList.remove('hidden');
+
+                showQuestion();
+            }
+        }
+
+        // Auto-save progress every 30 seconds during assessment
+        setInterval(() => {
+            if (assessmentState.currentParent && assessmentState.questionFlow.length > 0) {
+                saveProgress();
+            }
+        }, 30000);
+
+        // Show Home
+        function showHome() {
+            document.getElementById('home-page').classList.remove('hidden');
+            document.getElementById('assessment-page').classList.add('hidden');
+            document.getElementById('history-page').classList.add('hidden');
+        }
+
+        // Show History
+        function showHistory() {
+            document.getElementById('home-page').classList.add('hidden');
+            document.getElementById('assessment-page').classList.add('hidden');
+            document.getElementById('history-page').classList.remove('hidden');
+
+            const history = JSON.parse(localStorage.getItem('predictionHistory') || '[]');
+            if (history.length === 0) {
+                document.getElementById('history-content').innerHTML = '<p class="text-gray-600 text-center py-8">No assessments yet.</p>';
+            } else {
+                document.getElementById('history-content').innerHTML = history.map(item => `
+                    <div class="glass-card p-6 rounded-2xl mb-4">
+                        <div class="flex justify-between items-start mb-4">
+                            <h3 class="font-bold">Assessment #${item.id}</h3>
+                            <span class="text-sm text-gray-500">${item.timestamp}</span>
+                        </div>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div>
+                                <div class="text-2xl font-bold text-purple-600">${item.results.father.overall}%</div>
+                                <div class="text-sm text-gray-600">Father's Risk</div>
+                            </div>
+                            <div>
+                                <div class="text-2xl font-bold text-blue-600">${item.results.mother.overall}%</div>
+                                <div class="text-sm text-gray-600">Mother's Risk</div>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // Generate Prescription Recommendations
+        function generatePrescriptions(disease, risk, inheritanceType) {
+            const prescriptions = [];
+
+            if (risk >= 80) {
+                prescriptions.push(`🔴 IMMEDIATE ACTION REQUIRED: Genetic counseling consultation within 1-2 weeks`);
+                prescriptions.push(`🔴 Specialist referral recommended for ${disease}`);
+                prescriptions.push(`🔴 Consider genetic testing for confirmation`);
+                prescriptions.push(`🔴 Family screening recommended for all first-degree relatives`);
+            } else if (risk >= 50) {
+                prescriptions.push(`🟠 HIGH PRIORITY: Schedule genetic counseling within 1 month`);
+                prescriptions.push(`🟠 Consult with specialist for ${disease} risk management`);
+                prescriptions.push(`🟠 Consider genetic testing after counseling`);
+                prescriptions.push(`🟠 Regular monitoring and screening recommended`);
+            } else if (risk >= 20) {
+                prescriptions.push(`🟡 MODERATE RISK: Discuss with primary care physician`);
+                prescriptions.push(`🟡 Consider baseline screening and monitoring`);
+                prescriptions.push(`🟡 Lifestyle modifications may be beneficial`);
+                prescriptions.push(`🟡 Annual follow-up recommended`);
+            } else {
+                prescriptions.push(`🟢 LOW RISK: Maintain routine health monitoring`);
+                prescriptions.push(`🟢 Continue healthy lifestyle practices`);
+                prescriptions.push(`🟢 Standard preventive care recommended`);
+            }
+
+            // Disease-specific recommendations
+            if (disease.includes('Diabetes')) {
+                prescriptions.push(`📋 Monitor blood glucose levels regularly`);
+                prescriptions.push(`📋 Maintain healthy diet and exercise routine`);
+                prescriptions.push(`📋 Annual HbA1c testing recommended`);
+            }
+            if (disease.includes('Hypertension') || disease.includes('Cardiovascular')) {
+                prescriptions.push(`📋 Regular blood pressure monitoring`);
+                prescriptions.push(`📋 Heart-healthy diet (DASH or Mediterranean)`);
+                prescriptions.push(`📋 Annual cardiovascular risk assessment`);
+            }
+            if (disease.includes('Cancer')) {
+                prescriptions.push(`📋 Age-appropriate cancer screening protocols`);
+                prescriptions.push(`📋 Consider genetic panel testing`);
+                prescriptions.push(`📋 Discuss preventive measures with oncologist`);
+            }
+            if (disease.includes('Neurological')) {
+                prescriptions.push(`📋 Neurological evaluation if symptoms present`);
+                prescriptions.push(`📋 Cognitive assessments if indicated`);
+                prescriptions.push(`📋 Family history documentation essential`);
+            }
+
+            return prescriptions;
+        }
+
+        // Download PDF with Detailed Prescription
+        function downloadPDF() {
+            if (!currentResults) {
+                alert('No assessment data available. Please complete an assessment first.');
+                return;
+            }
+
+            const results = currentResults;
+            const fatherRisk = results.father.overall;
+            const motherRisk = results.mother.overall;
+            const childRisks = results.childRisks;
+
+            // Get all diseases
+            const allDiseases = new Set([
+                ...Object.keys(results.father.diseaseRisks || {}),
+                ...Object.keys(results.mother.diseaseRisks || {})
+            ]);
+
+            const getRiskLevel = (risk) => {
+                if (risk <= 20) return 'Low';
+                if (risk <= 50) return 'Moderate';
+                if (risk <= 80) return 'High';
+                return 'Very High';
+            };
+
+            // Create PDF content
+            const printWindow = window.open('', '_blank');
+            const date = new Date().toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+
+            let diseaseTable = '';
+            if (allDiseases.size > 0) {
+                diseaseTable = `
+                    <h2 style="margin-top: 30px; color: #667eea;">Disease-Specific Risk Analysis</h2>
+                    <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                        <thead>
+                            <tr style="background: #f8fafc;">
+                                <th style="border: 1px solid #ddd; padding: 12px; text-align: left;">Disease</th>
+                                <th style="border: 1px solid #ddd; padding: 12px; text-align: center;">Father Risk</th>
+                                <th style="border: 1px solid #ddd; padding: 12px; text-align: center;">Mother Risk</th>
+                                <th style="border: 1px solid #ddd; padding: 12px; text-align: center;">Child Risk</th>
+                                <th style="border: 1px solid #ddd; padding: 12px; text-align: center;">Inheritance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${Array.from(allDiseases).map(disease => {
+                    const diseaseName = diseaseNames[disease] || disease;
+                    const inheritanceType = diseaseInheritance[disease] || 'unknown';
+                    const fRisk = results.father.diseaseRisks?.[disease] || 0;
+                    const mRisk = results.mother.diseaseRisks?.[disease] || 0;
+
+                    const fr = fRisk / 100;
+                    const mr = mRisk / 100;
+                    let childRisk = 0;
+                    if (inheritanceType === 'dominant') {
+                        childRisk = Math.round((fr + mr) / 2 * 100);
+                    } else if (inheritanceType === 'recessive') {
+                        childRisk = Math.round(fr * mr * 100);
+                    } else if (inheritanceType === 'polygenic') {
+                        childRisk = Math.round((1 - (1 - fr) * (1 - mr)) * 100);
+                    } else if (inheritanceType === 'sex-linked') {
+                        childRisk = Math.round(mr * 100);
+                    }
+
+                    return `
+                                    <tr>
+                                        <td style="border: 1px solid #ddd; padding: 10px;"><strong>${diseaseName}</strong></td>
+                                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${fRisk}%</td>
+                                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center;">${mRisk}%</td>
+                                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; font-weight: bold; color: ${childRisk > 50 ? '#dc2626' : childRisk > 20 ? '#d97706' : '#059669'};">
+                                            ${childRisk}% (${getRiskLevel(childRisk)})
+                                        </td>
+                                        <td style="border: 1px solid #ddd; padding: 10px; text-align: center; text-transform: capitalize;">${inheritanceType}</td>
+                                    </tr>
+                                `;
+                }).join('')}
+                        </tbody>
+                    </table>
+                `;
+            }
+
+            let prescriptionSection = '';
+            if (allDiseases.size > 0) {
+                prescriptionSection = `
+                    <h2 style="margin-top: 40px; color: #667eea; border-bottom: 2px solid #667eea; padding-bottom: 10px;">
+                        📋 Detailed Prescription & Recommendations
+                    </h2>
+                    ${Array.from(allDiseases).map(disease => {
+                    const diseaseName = diseaseNames[disease] || disease;
+                    const inheritanceType = diseaseInheritance[disease] || 'unknown';
+                    const fRisk = results.father.diseaseRisks?.[disease] || 0;
+                    const mRisk = results.mother.diseaseRisks?.[disease] || 0;
+
+                    const fr = fRisk / 100;
+                    const mr = mRisk / 100;
+                    let childRisk = 0;
+                    if (inheritanceType === 'dominant') {
+                        childRisk = Math.round((fr + mr) / 2 * 100);
+                    } else if (inheritanceType === 'recessive') {
+                        childRisk = Math.round(fr * mr * 100);
+                    } else if (inheritanceType === 'polygenic') {
+                        childRisk = Math.round((1 - (1 - fr) * (1 - mr)) * 100);
+                    } else if (inheritanceType === 'sex-linked') {
+                        childRisk = Math.round(mr * 100);
+                    }
+
+                    const maxRisk = Math.max(fRisk, mRisk, childRisk);
+                    const prescriptions = generatePrescriptions(diseaseName, maxRisk, inheritanceType);
+
+                    return `
+                            <div style="margin-top: 25px; padding: 15px; background: #f8fafc; border-left: 4px solid #667eea; border-radius: 4px;">
+                                <h3 style="color: #1e293b; margin-bottom: 10px;">${diseaseName}</h3>
+                                <p style="color: #64748b; font-size: 14px; margin-bottom: 15px;">
+                                    <strong>Risk Assessment:</strong> Father: ${fRisk}% | Mother: ${mRisk}% | Child: ${childRisk}% (${getRiskLevel(childRisk)})
+                                </p>
+                                <ul style="margin: 0; padding-left: 20px; color: #334155;">
+                                    ${prescriptions.map(p => `<li style="margin: 8px 0;">${p}</li>`).join('')}
+                                </ul>
+                            </div>
+                        `;
+                }).join('')}
+                `;
+            }
+
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>PredictaGen - Genetic Risk Assessment Report</title>
+                    <style>
+                        body { font-family: 'Inter', Arial, sans-serif; margin: 40px; line-height: 1.6; color: #1e293b; }
+                        .header { text-align: center; margin-bottom: 40px; border-bottom: 3px solid #667eea; padding-bottom: 20px; }
+                        .header h1 { color: #667eea; margin: 0; font-size: 32px; }
+                        .header p { color: #64748b; margin: 5px 0; }
+                        .summary-box { background: #f8fafc; padding: 20px; border-radius: 8px; margin: 20px 0; }
+                        .summary-box h3 { margin-top: 0; color: #1e293b; }
+                        .risk-box { display: inline-block; padding: 8px 16px; border-radius: 20px; font-weight: 600; margin: 5px; }
+                        .risk-low { background: #dcfce7; color: #166534; }
+                        .risk-moderate { background: #fef3c7; color: #92400e; }
+                        .risk-high { background: #fee2e2; color: #991b1b; }
+                        .risk-very-high { background: #fecaca; color: #7f1d1d; }
+                        table { margin: 20px 0; }
+                        .disclaimer { background: #fef3c7; border: 2px solid #fbbf24; padding: 15px; border-radius: 8px; margin-top: 40px; }
+                        h2 { color: #1e293b; margin-top: 30px; }
+                        @media print { body { margin: 20px; } }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>🧬 PredictaGen</h1>
+                        <p><strong>Genetic Risk Assessment Report</strong></p>
+                        <p>Generated: ${date}</p>
+                    </div>
+                    
+                    <div class="summary-box">
+                        <h3>Executive Summary</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 15px;">
+                            <div>
+                                <strong>👨 Father's Overall Risk:</strong><br>
+                                <span style="font-size: 24px; color: #667eea; font-weight: bold;">${fatherRisk}%</span>
+                                <span class="risk-box risk-${getRiskLevel(fatherRisk).toLowerCase().replace(' ', '-')}">${getRiskLevel(fatherRisk)}</span>
+                            </div>
+                            <div>
+                                <strong>👩 Mother's Overall Risk:</strong><br>
+                                <span style="font-size: 24px; color: #667eea; font-weight: bold;">${motherRisk}%</span>
+                                <span class="risk-box risk-${getRiskLevel(motherRisk).toLowerCase().replace(' ', '-')}">${getRiskLevel(motherRisk)}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h2 style="margin-top: 30px; color: #667eea;">Child Risk by Inheritance Pattern</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-top: 15px;">
+                        <div style="padding: 15px; background: #f8fafc; border-radius: 8px;">
+                            <strong>Autosomal Dominant:</strong> ${childRisks.dominant}% (${getRiskLevel(childRisks.dominant)})
+                        </div>
+                        <div style="padding: 15px; background: #f8fafc; border-radius: 8px;">
+                            <strong>Autosomal Recessive:</strong> ${childRisks.recessive}% (${getRiskLevel(childRisks.recessive)})
+                        </div>
+                        <div style="padding: 15px; background: #f8fafc; border-radius: 8px;">
+                            <strong>Polygenic:</strong> ${childRisks.polygenic}% (${getRiskLevel(childRisks.polygenic)})
+                        </div>
+                        <div style="padding: 15px; background: #f8fafc; border-radius: 8px;">
+                            <strong>Sex-Linked:</strong> Male ${childRisks.sexLinked.male}% | Female ${childRisks.sexLinked.female}%
+                        </div>
+                    </div>
+                    
+                    ${diseaseTable}
+                    
+                    ${prescriptionSection}
+                    
+                    <div class="disclaimer" style="margin-top: 40px;">
+                        <h3 style="margin-top: 0; color: #92400e;">⚠️ Important Medical Disclaimer</h3>
+                        <p style="margin: 5px 0;">
+                            This report is an <strong>educational and research tool</strong> designed for academic and professional development purposes. 
+                            This platform is <strong>NOT intended for clinical diagnosis</strong> or medical decision-making. All predictions are 
+                            estimates based on simplified genetic models and should not replace professional medical consultation.
+                        </p>
+                        <p style="margin: 10px 0 0 0; font-weight: bold;">
+                            Always consult qualified healthcare professionals for medical advice and genetic counseling.
+                        </p>
+                    </div>
+                    
+                    <div style="margin-top: 40px; text-align: center; color: #64748b; font-size: 12px;">
+                        <p>Report generated by PredictaGen - Genetic Risk Assessment Platform</p>
+                        <p>© ${new Date().getFullYear()} PredictaGen. All rights reserved.</p>
+                    </div>
+                </body>
+                </html>
+            `);
+
+            printWindow.document.close();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+
+        // Scroll to diseases section
+        function scrollToDiseases() {
+            const diseaseSection = document.getElementById('disease-database');
+            if (diseaseSection) {
+                diseaseSection.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            // Load dark mode preference
+            const darkMode = localStorage.getItem('darkMode') === 'true';
+            if (darkMode) {
+                document.body.classList.add('dark-mode');
+                document.getElementById('dark-mode-toggle').textContent = '☀️';
+            }
+
+            // Check for saved progress
+            const saved = localStorage.getItem('assessmentProgress');
+            if (saved) {
+                const resumeBtn = document.getElementById('resume-btn');
+                if (resumeBtn) {
+                    resumeBtn.classList.remove('hidden');
+                }
+            }
+
+            showHome();
+        });
+    </script>
+</body>
+
+</html>
